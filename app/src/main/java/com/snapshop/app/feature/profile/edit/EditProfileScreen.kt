@@ -50,6 +50,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.snapshop.app.core.gallery.rememberGalleryPickerManager
 import com.snapshop.app.core.ui.components.SnapAsyncImage
+import com.snapshop.app.core.ui.components.SnapImageDisplaySize
 import com.snapshop.app.core.ui.insets.snapStatusBarPadding
 import com.snapshop.app.core.ui.insets.snapNavigationBarPadding
 import com.snapshop.app.core.model.User
@@ -65,6 +66,7 @@ import com.snapshop.app.core.ui.theme.SnapPrimaryButton
 import com.snapshop.app.core.ui.theme.SnapShapeButton
 import com.snapshop.app.core.ui.theme.SnapTextPrimary
 import com.snapshop.app.core.ui.theme.SnapTextSecondary
+import com.snapshop.app.core.ui.theme.snapAppBackground
 
 @Composable
 fun EditProfileScreen(
@@ -111,6 +113,7 @@ private fun EditProfileContent(
     Box(
         modifier = modifier
             .fillMaxSize()
+            .snapAppBackground()
             .snapStatusBarPadding()
             .snapNavigationBarPadding()
             .imePadding()
@@ -197,6 +200,7 @@ private fun EditProfileContent(
                                 SnapAsyncImage(
                                     model = uiState.user?.avatarUrl,
                                     contentDescription = "Avatar",
+                                    displaySize = SnapImageDisplaySize.Avatar,
                                     modifier = Modifier
                                         .size(100.dp)
                                         .clip(CircleShape)

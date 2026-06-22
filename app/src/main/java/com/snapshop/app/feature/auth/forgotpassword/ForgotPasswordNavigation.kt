@@ -23,7 +23,6 @@ fun NavGraphBuilder.forgotPasswordGraph(navController: NavHostController) {
                         flow = OtpVerificationFlow.ForgotPassword,
                     ),
                 ) {
-                    popUpTo(ForgotPassword) { inclusive = true }
                     launchSingleTop = true
                 }
             },

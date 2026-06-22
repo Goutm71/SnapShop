@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -50,6 +51,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.snapshop.app.R
 import com.snapshop.app.core.ui.insets.snapNavigationBarPadding
 import com.snapshop.app.core.ui.insets.snapStatusBarPadding
+import com.snapshop.app.core.ui.layout.SnapContentContainer
 import com.snapshop.app.core.ui.components.AppLoadingButton
 import com.snapshop.app.core.ui.components.AppPasswordField
 import com.snapshop.app.core.ui.components.AppSocialLoginButton
@@ -110,21 +112,26 @@ private fun RegistrationContent(
         listOf(SnapSplashGradientStart, SnapSplashGradientEnd)
     }
 
-    Column(
+    Box(
         modifier = modifier
             .fillMaxSize()
-            .snapStatusBarPadding()
-            .snapNavigationBarPadding()
             .background(
                 brush = Brush.verticalGradient(colors = gradientColors),
-            )
-            .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = SnapSpacing.xxxl)
-            .padding(top = SnapSpacing.xxxl, bottom = SnapSpacing.xxxl)
-            .testTag("registration_screen"),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            ),
     ) {
+        SnapContentContainer(maxWidth = SnapSpacing.authContentMaxWidth) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .snapStatusBarPadding()
+                    .snapNavigationBarPadding()
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = SnapSpacing.xxxl)
+                    .padding(top = SnapSpacing.xxxl, bottom = SnapSpacing.xxxl)
+                    .testTag("registration_screen"),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
         RegistrationHeader()
 
         Spacer(modifier = Modifier.height(SnapSpacing.registrationSectionGap))
@@ -243,6 +250,8 @@ private fun RegistrationContent(
                 enabled = !uiState.isLoading,
                 testTag = "registration_apple_button",
             )*/
+        }
+            }
         }
     }
 }

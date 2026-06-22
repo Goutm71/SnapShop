@@ -1,5 +1,6 @@
 package com.snapshop.app.data.mapper
 
+import com.snapshop.app.core.model.Snap
 import com.snapshop.app.core.model.BuyingOption
 import com.snapshop.app.core.model.ProductSearchResult
 import com.snapshop.app.core.model.SearchQuota
@@ -8,6 +9,7 @@ import com.snapshop.app.core.model.VisualSearchResult
 import com.snapshop.app.data.remote.dto.ApiResponseDto
 import com.snapshop.app.data.remote.dto.BuyingOptionDto
 import com.snapshop.app.data.remote.dto.ProductSearchDataDto
+import com.snapshop.app.data.remote.dto.SearchHistoryApiResponse
 import com.snapshop.app.data.remote.dto.SearchHistoryDto
 
 fun ApiResponseDto<ProductSearchDataDto>.toVisualSearchResult(
@@ -103,12 +105,43 @@ private fun ProductSearchDataDto.buildDescription(): String {
 private fun SearchHistoryDto.resolveId(): String =
     id?.takeIf { it.isNotBlank() } ?: mongoId.orEmpty()
 
+fun SearchHistoryDto.toSnap(): Snap = Snap(
+    id = resolveId(),
+    imageUrl = productImageUrl.orEmpty(),
+    title = imageName?.takeIf { it.isNotBlank() } ?: productKey.orEmpty(),
+    price = price.orEmpty(),
+    brand = sourceSite.orEmpty(),
+    description = buildSnapDescription(),
+    productUrl = detailsPageUrl.orEmpty(),
+    searchMode = mode.orEmpty(),
+    searchedAt = searchedAt.orEmpty(),
+)
+
+private fun SearchHistoryDto.buildSnapDescription(): String {
+    return buildList {
+        productKey?.takeIf { it.isNotBlank() }?.let { add(it) }
+        searchedAt?.takeIf { it.isNotBlank() }?.let { add("Searched: ${formatSearchedAt(it)}") }
+    }.joinToString(". ")
+}
+
+private fun formatSearchedAt(raw: String): String {
+    return raw.substringBefore("T").ifBlank { raw }
+}
+
+fun SearchHistoryApiResponse.toSearchHistorySnaps(): List<Snap> {
+    if (statusCode != 200) {
+        throw IllegalStateException(message)
+    }
+    return data?.resolveItems().orEmpty().map { it.toSnap() }
+}
+
 private fun BuyingOptionDto.toDomain(): BuyingOption = BuyingOption(
     position = position ?: 0,
     name = name.orEmpty(),
     buyUrl = buyUrl.orEmpty(),
     title = title.orEmpty(),
     price = price.orEmpty(),
+    extractedPrice = extractedPrice,
     total = total.orEmpty(),
     logo = logo,
     rating = rating,

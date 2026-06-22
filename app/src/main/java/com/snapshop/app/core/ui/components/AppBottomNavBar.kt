@@ -31,6 +31,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.snapshop.app.core.navigation.BottomNavItem
+import com.snapshop.app.core.navigation.NavTimingTracker
+import com.snapshop.app.core.navigation.routeKey
 import com.snapshop.app.core.ui.theme.AppTheme
 import com.snapshop.app.core.ui.theme.BaseWhite
 import com.snapshop.app.core.ui.theme.GrayModern500
@@ -84,7 +86,13 @@ fun AppBottomNavBar(
                 AppBottomNavBarItem(
                     item = item,
                     selected = item == selectedItem,
-                    onClick = { onItemSelected(item) },
+                    onClick = {
+                        NavTimingTracker.navigationClick(
+                            source = "BottomNavBar",
+                            target = item.routeKey(),
+                        )
+                        onItemSelected(item)
+                    },
                 )
             }
         }

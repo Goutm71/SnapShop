@@ -11,10 +11,10 @@ import com.snapshop.app.data.remote.dto.SignInDataDto
 import com.snapshop.app.data.remote.dto.VerifyOtpRequestDto
 import com.snapshop.app.data.remote.dto.VerifyOtpDataDto
 import com.snapshop.app.data.remote.dto.RegisterRequestDto
-import com.snapshop.app.data.remote.dto.HistoryResponseDto
+import com.snapshop.app.data.remote.dto.SearchHistoryApiResponse
 import com.snapshop.app.data.remote.dto.ProductsResponseDto
-import com.snapshop.app.data.remote.dto.SubscriptionPlansResponseDto
-import com.snapshop.app.data.remote.dto.CustomerProfileDto
+import com.snapshop.app.data.remote.dto.SubscriptionSettingsDataDto
+import com.snapshop.app.data.remote.dto.CustomerDetailsDto
 import com.snapshop.app.data.remote.dto.PageDetailDto
 import com.snapshop.app.data.remote.dto.UpdateProfileRequestDto
 import retrofit2.http.PUT
@@ -50,14 +50,14 @@ interface AuthApi {
 
 interface ProfileApi {
     @GET("customer/details")
-    suspend fun getCustomerDetails(): ApiResponseDto<CustomerProfileDto>
+    suspend fun getCustomerDetails(): ApiResponseDto<CustomerDetailsDto>
 
     @PUT("customer/update")
-    suspend fun updateProfile(@Body request: UpdateProfileRequestDto): ApiResponseDto<CustomerProfileDto>
+    suspend fun updateProfile(@Body request: UpdateProfileRequestDto): ApiResponseDto<CustomerDetailsDto>
 
     @Multipart
     @POST("customer/profile-image")
-    suspend fun updateProfileImage(@Part image: MultipartBody.Part): ApiResponseDto<CustomerProfileDto>
+    suspend fun updateProfileImage(@Part image: MultipartBody.Part): ApiResponseDto<CustomerDetailsDto>
 
     @GET("customer/logout")
     suspend fun logout(): ApiResponseDto<Map<String, Any>?>
@@ -82,13 +82,13 @@ interface SearchApi {
 }
 
 interface HistoryApi {
-    @GET("user/history")
-    suspend fun getHistory(): HistoryResponseDto
+    @GET("product-search/history")
+    suspend fun getSearchHistory(): SearchHistoryApiResponse
 }
 
 interface SubscriptionApi {
-    @GET("subscription/plans")
-    suspend fun getPlans(): SubscriptionPlansResponseDto
+    @GET("settings/subscription")
+    suspend fun getSubscriptionSettings(): ApiResponseDto<SubscriptionSettingsDataDto>
 }
 
 interface PageApi {

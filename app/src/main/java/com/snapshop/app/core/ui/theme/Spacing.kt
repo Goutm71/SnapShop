@@ -81,6 +81,7 @@ object SnapSpacing {
     val homeCtaIconSize = 24.dp
     val homeCtaGap = 8.dp
     val homeHeroHeight = 370.dp
+    val homeHeroClusterWidth = 300.dp
     val homeMarketingTopSpacing = 16.dp
     val homeCtaTopPadding = 16.dp
 
@@ -189,4 +190,12 @@ object SnapSpacing {
     val searchResultCloseEndPadding = 16.dp
     val searchResultContentTopPadding = 357.dp
     val searchResultActionsBottomPadding = 24.dp
+
+    // Tablet / adaptive layout
+    val contentMaxWidth = 720.dp
+    val authContentMaxWidth = 480.dp
+    val navigationRailWidth = 88.dp
+    val navigationRailItemGap = 8.dp
+    val navigationRailItemPadding = 12.dp
+    val snapsGridMinCellWidth = 200.dp
 }

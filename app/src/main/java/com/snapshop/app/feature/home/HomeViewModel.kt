@@ -3,6 +3,7 @@ package com.snapshop.app.feature.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.snapshop.app.core.common.ApiResult
+import com.snapshop.app.core.navigation.NavTimingTracker
 import com.snapshop.app.core.util.DispatcherProvider
 import com.snapshop.app.data.repository.ProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -29,6 +30,7 @@ class HomeViewModel @Inject constructor(
     val uiEvent = _uiEvent.receiveAsFlow()
 
     init {
+        NavTimingTracker.viewModelInit("Home")
         loadProfile()
     }
 
@@ -43,6 +45,7 @@ class HomeViewModel @Inject constructor(
         if (!force && _uiState.value is HomeUiState.Success) return
 
         viewModelScope.launch(dispatchers.io) {
+            NavTimingTracker.repositoryCallStart("Home", "getProfile")
             profileRepository.getProfile().collect { result ->
                 when (result) {
                     is ApiResult.Loading -> {
@@ -51,9 +54,11 @@ class HomeViewModel @Inject constructor(
                         }
                     }
                     is ApiResult.Success -> {
+                        NavTimingTracker.repositoryCallEnd("Home", "getProfile", "success")
                         _uiState.update { HomeUiState.Success(user = result.data) }
                     }
                     is ApiResult.Error -> {
+                        NavTimingTracker.repositoryCallEnd("Home", "getProfile", "error")
                         _uiState.update { HomeUiState.Error(message = result.message) }
                     }
                 }

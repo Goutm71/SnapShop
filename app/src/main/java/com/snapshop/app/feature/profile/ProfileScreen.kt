@@ -51,7 +51,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.snapshop.app.core.navigation.navFirstFrame
 import com.snapshop.app.core.ui.components.SnapAsyncImage
+import com.snapshop.app.core.ui.components.SnapImageDisplaySize
+import com.snapshop.app.core.ui.theme.snapAppBackground
 import com.snapshop.app.core.model.User
 import com.snapshop.app.core.model.UserQuota
 import com.snapshop.app.core.ui.components.ErrorMessage
@@ -67,6 +70,7 @@ import com.snapshop.app.core.ui.theme.SnapBorder
 import com.snapshop.app.core.ui.theme.SnapPrimaryButton
 import com.snapshop.app.core.ui.theme.SnapTextPrimary
 import com.snapshop.app.core.ui.theme.SnapTextSecondary
+import com.snapshop.app.core.ui.layout.SnapContentContainer
 import com.snapshop.app.core.ui.theme.SnapSpacing
 
 @Composable
@@ -82,6 +86,10 @@ fun ProfileScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     val onAction = remember(viewModel) { viewModel::onAction }
+
+    LaunchedEffect(Unit) {
+        viewModel.loadProfile()
+    }
 
     LaunchedEffect(viewModel) {
         viewModel.uiEvent.collect { event ->
@@ -111,17 +119,20 @@ private fun ProfileContent(
     Box(
         modifier = modifier
             .fillMaxSize()
+            .snapAppBackground()
+            .navFirstFrame("Profile")
             .testTag("profile_screen_content")
     ) {
         when {
             uiState.isLoading -> LoadingIndicator()
             uiState.errorMessage != null -> ErrorMessage(uiState.errorMessage)
             else -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 24.dp)
-                ) {
+                SnapContentContainer {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 24.dp)
+                    ) {
                     // Title Header (Fixed)
                     Text(
                         text = "Profile",
@@ -164,8 +175,9 @@ private fun ProfileContent(
                         ) {
                             Box(modifier = Modifier.size(80.dp)) {
                                 SnapAsyncImage(
-                                    model = uiState.user?.avatarUrl ?: "https://picsum.photos/seed/jane-cooper/200/200",
+                                    model = uiState.user?.avatarUrl,
                                     contentDescription = "Avatar",
+                                    displaySize = SnapImageDisplaySize.Avatar,
                                     modifier = Modifier
                                         .size(80.dp)
                                         .clip(CircleShape)
@@ -204,7 +216,7 @@ private fun ProfileContent(
                                     )
                                 )
                                 Text(
-                                    text = uiState.user?.email ?: "guest@snapshop.app",
+                                    text = uiState.user?.email.orEmpty(),
                                     style = TextStyle(
                                         fontFamily = PlusJakartaSans,
                                         fontWeight = FontWeight.Normal,
@@ -212,24 +224,43 @@ private fun ProfileContent(
                                         color = SnapTextSecondary
                                     )
                                 )
-                                
-                                if (uiState.isSubscribed) {
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    Surface(
-                                        shape = RoundedCornerShape(50),
-                                        color = Color(0xFFDCFCE7), // Light green background
-                                    ) {
-                                        Text(
-                                            text = uiState.subscriptionStatus,
-                                            color = Color(0xFF15803D), // Rich green text
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                            style = TextStyle(
-                                                fontFamily = Inter,
-                                                fontWeight = FontWeight.SemiBold,
-                                                fontSize = 12.sp
-                                            )
+                                uiState.user?.mobileNumber?.takeIf { it.isNotBlank() }?.let { mobile ->
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = mobile,
+                                        style = TextStyle(
+                                            fontFamily = PlusJakartaSans,
+                                            fontWeight = FontWeight.Normal,
+                                            fontSize = 14.sp,
+                                            color = SnapTextSecondary
+                                        ),
+                                        modifier = Modifier.testTag("profile_mobile"),
+                                    )
+                                }
+                                // Active / Free badge
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = if (uiState.isSubscribed) {
+                                        Color(0xFFDCFCE7)
+                                    } else {
+                                        Color(0xFFF3E8FF)
+                                    },
+                                ) {
+                                    Text(
+                                        text = uiState.subscriptionStatus,
+                                        color = if (uiState.isSubscribed) {
+                                            Color(0xFF15803D)
+                                        } else {
+                                            SnapPrimaryButton
+                                        },
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                        style = TextStyle(
+                                            fontFamily = Inter,
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 12.sp
                                         )
-                                    }
+                                    )
                                 }
                             }
                         }
@@ -335,7 +366,7 @@ private fun ProfileContent(
                                     modifier = Modifier.clip(RoundedCornerShape(50))
                                 ) {
                                     Text(
-                                        text = "Active",
+                                        text = if (uiState.isSubscribed) "Active" else "Free",
                                         color = BaseWhite,
                                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                                         style = TextStyle(
@@ -445,10 +476,11 @@ private fun ProfileContent(
                         )
                     }
                 } // End scrollable Column
-            } // End outer Column
-            }
-        }
-    }
+                    } // End outer Column
+                } // End SnapContentContainer
+            } // End else
+        } // End when
+    } // End Box
 }
 
 @Composable

@@ -3,6 +3,7 @@ package com.snapshop.app.feature.profile.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.snapshop.app.core.common.ApiResult
+import com.snapshop.app.core.model.User
 import com.snapshop.app.core.util.DispatcherProvider
 import com.snapshop.app.data.repository.ProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -34,24 +35,17 @@ class EditProfileViewModel @Inject constructor(
     }
 
     private fun loadProfile() {
+        profileRepository.cachedProfile()?.let { cached ->
+            applyUser(cached)
+            return
+        }
+
         viewModelScope.launch(dispatchers.io) {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
             profileRepository.getProfile().collect { result ->
                 when (result) {
-                    is ApiResult.Success -> {
-                        val user = result.data
-                        _uiState.update {
-                            it.copy(
-                                user = user,
-                                name = user.name,
-                                email = user.email,
-                                mobileNumber = user.mobileNumber,
-                                isLoading = false,
-                                errorMessage = null,
-                            )
-                        }
-                    }
+                    is ApiResult.Success -> applyUser(result.data)
                     is ApiResult.Error -> {
                         _uiState.update {
                             it.copy(
@@ -65,6 +59,19 @@ class EditProfileViewModel @Inject constructor(
                     }
                 }
             }
+        }
+    }
+
+    private fun applyUser(user: User) {
+        _uiState.update {
+            it.copy(
+                user = user,
+                name = user.name,
+                email = user.email,
+                mobileNumber = user.mobileNumber,
+                isLoading = false,
+                errorMessage = null,
+            )
         }
     }
 

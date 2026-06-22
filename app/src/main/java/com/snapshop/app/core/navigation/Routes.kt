@@ -57,6 +57,13 @@ data class Searching(
 data class SearchResult(val resultId: String)
 
 @Serializable
+data class MerchantAutomation(
+    val merchantUrl: String,
+    val merchantName: String,
+    val resultId: String,
+)
+
+@Serializable
 data object NoMatch
 
 @Serializable

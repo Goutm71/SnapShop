@@ -108,6 +108,11 @@ dependencies {
     kapt(libs.hilt.compiler)
     implementation(libs.hilt.navigation.compose)
 
+    // Wear OS companion sync
+    implementation(project(":wear-shared"))
+    implementation(libs.play.services.wearable)
+    implementation(libs.kotlinx.coroutines.play.services)
+
     // CameraX
     implementation(libs.camera.core)
     implementation(libs.camera.camera2)

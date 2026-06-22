@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.snapshop.app.core.analytics.SearchResultAnalyticsTracker
 import com.snapshop.app.core.common.ApiResult
+import com.snapshop.app.core.merchant.MerchantRanker
 import com.snapshop.app.core.navigation.SearchResult
 import com.snapshop.app.core.util.DispatcherProvider
 import com.snapshop.app.feature.search.processing.ItemSearchRepository
@@ -26,6 +27,7 @@ class SearchResultViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val itemSearchRepository: ItemSearchRepository,
     private val analyticsTracker: SearchResultAnalyticsTracker,
+    private val merchantRanker: MerchantRanker,
     private val dispatchers: DispatcherProvider,
 ) : ViewModel() {
 
@@ -91,16 +93,26 @@ class SearchResultViewModel @Inject constructor(
 
     private fun handleConfirmOrder() {
         val successState = _uiState.value as? SearchResultUiState.Success ?: return
-        val vendorUrl = successState.result.vendorUrl
+        val result = successState.result
         dismissOrderConfirmation()
 
-        if (isValidUrl(vendorUrl)) {
+        val bestOption = merchantRanker.selectBestForResult(result)
+        val merchantUrl = bestOption?.buyUrl.orEmpty()
+        val merchantName = bestOption?.name?.takeIf { it.isNotBlank() } ?: result.vendor
+
+        if (isValidUrl(merchantUrl)) {
             analyticsTracker.trackVendorRedirected(
-                resultId = successState.result.resultId,
-                vendor = successState.result.vendor,
-                vendorUrl = vendorUrl,
+                resultId = result.resultId,
+                vendor = merchantName,
+                vendorUrl = merchantUrl,
             )
-            sendEvent(SearchResultUiEvent.OpenVendorUrl(vendorUrl))
+            sendEvent(
+                SearchResultUiEvent.NavigateToMerchantAutomation(
+                    merchantUrl = merchantUrl,
+                    merchantName = merchantName,
+                    resultId = result.resultId,
+                ),
+            )
         } else {
             sendEvent(SearchResultUiEvent.ShowVendorUnavailable)
         }

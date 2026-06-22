@@ -22,6 +22,8 @@ class MockProfileRepository @Inject constructor(
 
     private var cachedUser: User? = null
 
+    override fun cachedProfile(): User? = cachedUser
+
     override fun getProfile(): Flow<ApiResult<User>> = flow {
         emit(ApiResult.Loading)
         val userId = preferencesDataStore.userId.first()

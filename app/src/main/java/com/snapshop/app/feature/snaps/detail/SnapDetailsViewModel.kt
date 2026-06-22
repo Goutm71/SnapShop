@@ -1,5 +1,6 @@
 package com.snapshop.app.feature.snaps.detail
 
+import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -43,14 +44,21 @@ class SnapDetailsViewModel @Inject constructor(
             SnapDetailsUiAction.OrderNowClicked -> {
                 val state = _uiState.value
                 if (state is SnapDetailsUiState.Success) {
-                    val url = when (state.snap.brand.lowercase()) {
-                        "amazon" -> "https://www.amazon.com"
-                        "nike" -> "https://www.nike.com"
-                        "wayfair" -> "https://www.wayfair.com"
-                        "sony" -> "https://www.sony.com"
-                        else -> "https://google.com"
+                    val snap = state.snap
+                    val merchantUrl = snap.productUrl
+                    val merchantName = snap.brand.ifBlank { snap.title }
+
+                    if (isValidUrl(merchantUrl)) {
+                        sendEvent(
+                            SnapDetailsUiEvent.NavigateToMerchantAutomation(
+                                merchantUrl = merchantUrl,
+                                merchantName = merchantName,
+                                resultId = snap.id,
+                            ),
+                        )
+                    } else {
+                        sendEvent(SnapDetailsUiEvent.ShowVendorUnavailable)
                     }
-                    sendEvent(SnapDetailsUiEvent.OpenUrl(url))
                 }
             }
         }
@@ -72,6 +80,13 @@ class SnapDetailsViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    private fun isValidUrl(url: String): Boolean {
+        return runCatching {
+            val uri = url.toUri()
+            !uri.scheme.isNullOrBlank() && !uri.host.isNullOrBlank()
+        }.getOrDefault(false)
     }
 
     private fun sendEvent(event: SnapDetailsUiEvent) {

@@ -1,7 +1,5 @@
 package com.snapshop.app.feature.snaps.detail
 
-import android.content.Intent
-import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.background
@@ -53,6 +51,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -64,7 +63,10 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.saveable.rememberSaveable
+import android.widget.Toast
+import com.snapshop.app.R
 import com.snapshop.app.core.ui.components.SnapAsyncImage
+import com.snapshop.app.core.ui.components.SnapImageDisplaySize
 import com.snapshop.app.core.model.Snap
 import com.snapshop.app.core.ui.components.ErrorMessage
 import com.snapshop.app.core.ui.components.LoadingIndicator
@@ -79,12 +81,14 @@ import com.snapshop.app.core.ui.theme.SnapBorder
 import com.snapshop.app.core.ui.theme.SnapPrimaryButton
 import com.snapshop.app.core.ui.theme.SnapTextPrimary
 import com.snapshop.app.core.ui.theme.SnapTextSecondary
+import com.snapshop.app.core.ui.theme.snapAppBackground
 
 @Composable
 fun SnapDetailsScreen(
     modifier: Modifier = Modifier,
     viewModel: SnapDetailsViewModel = hiltViewModel(),
     onNavigateBack: () -> Unit = {},
+    onNavigateToMerchantAutomation: (merchantUrl: String, merchantName: String, resultId: String) -> Unit = { _, _, _ -> },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -113,13 +117,19 @@ fun SnapDetailsScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 SnapDetailsUiEvent.NavigateBack -> onNavigateBack()
-                is SnapDetailsUiEvent.OpenUrl -> {
-                    try {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(event.url))
-                        context.startActivity(intent)
-                    } catch (e: Exception) {
-                        // fallback if browser fails
-                    }
+                is SnapDetailsUiEvent.NavigateToMerchantAutomation -> {
+                    onNavigateToMerchantAutomation(
+                        event.merchantUrl,
+                        event.merchantName,
+                        event.resultId,
+                    )
+                }
+                SnapDetailsUiEvent.ShowVendorUnavailable -> {
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.search_result_vendor_unavailable),
+                        Toast.LENGTH_SHORT,
+                    ).show()
                 }
             }
         }
@@ -146,7 +156,7 @@ private fun SnapDetailsContent(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Transparent)
+            .snapAppBackground()
             .testTag("snap_details_screen")
     ) {
         when (uiState) {
@@ -170,6 +180,7 @@ private fun SnapDetailsContent(
                         SnapAsyncImage(
                             model = snap.imageUrl,
                             contentDescription = snap.title,
+                            displaySize = SnapImageDisplaySize.Hero,
                             modifier = Modifier
                                 .fillMaxSize()
                                 .clip(RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)),
@@ -201,28 +212,8 @@ private fun SnapDetailsContent(
                             .fillMaxWidth()
                             .padding(horizontal = 24.dp, vertical = 20.dp)
                     ) {
-                        // Vendor/Brand tag line (e.g. Wayfair • Local)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = snap.brand,
-                                style = TextStyle(
-                                    fontFamily = PlusJakartaSans,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 14.sp,
-                                    color = SnapTextSecondary,
-                                    textDecoration = TextDecoration.Underline
-                                )
-                            )
-                            Text(
-                                text = "  •  Local",
-                                style = TextStyle(
-                                    fontFamily = PlusJakartaSans,
-                                    fontWeight = FontWeight.Normal,
-                                    fontSize = 14.sp,
-                                    color = SnapTextSecondary
-                                )
-                            )
-                        }
+                        // Vendor/Brand and search scope
+                        SnapDetailsVendorRow(snap = snap)
 
                         Spacer(modifier = Modifier.height(12.dp))
 
@@ -246,85 +237,94 @@ private fun SnapDetailsContent(
                         Spacer(modifier = Modifier.height(16.dp))
 
                         // Product Description
-                        Column {
-                            Text(
-                                text = snap.description,
-                                style = TextStyle(
-                                    fontFamily = PlusJakartaSans,
-                                    fontWeight = FontWeight.Normal,
-                                    fontSize = 14.sp,
-                                    color = SnapTextSecondary,
-                                    lineHeight = 22.sp
-                                ),
-                                maxLines = if (isExpanded) Int.MAX_VALUE else 3,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            
-                            Row(
-                                modifier = Modifier
-                                    .clickable { isExpanded = !isExpanded }
-                                    .padding(vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
+                        if (snap.description.isNotBlank()) {
+                            Column {
                                 Text(
-                                    text = if (isExpanded) "Read less" else "Read more",
+                                    text = snap.description,
                                     style = TextStyle(
-                                        fontFamily = Inter,
-                                        fontWeight = FontWeight.Medium,
+                                        fontFamily = PlusJakartaSans,
+                                        fontWeight = FontWeight.Normal,
                                         fontSize = 14.sp,
-                                        color = SnapPrimaryButton
-                                    )
+                                        color = SnapTextSecondary,
+                                        lineHeight = 22.sp
+                                    ),
+                                    maxLines = if (isExpanded) Int.MAX_VALUE else 3,
+                                    overflow = TextOverflow.Ellipsis
                                 )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Icon(
-                                    imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                                    contentDescription = null,
-                                    tint = SnapPrimaryButton,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
+                                Spacer(modifier = Modifier.height(8.dp))
 
-                        Spacer(modifier = Modifier.height(20.dp))
+                                Row(
+                                    modifier = Modifier
+                                        .clickable { isExpanded = !isExpanded }
+                                        .padding(vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = if (isExpanded) "Read less" else "Read more",
+                                        style = TextStyle(
+                                            fontFamily = Inter,
+                                            fontWeight = FontWeight.Medium,
+                                            fontSize = 14.sp,
+                                            color = SnapPrimaryButton
+                                        )
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Icon(
+                                        imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                                        contentDescription = null,
+                                        tint = SnapPrimaryButton,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(20.dp))
+                        }
 
                         // Price Card
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFFF5EFFF))
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+                        if (snap.price.isNotBlank()) {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = CardDefaults.cardColors(containerColor = Color(0xFFF5EFFF))
                             ) {
-                                val displayPrice = if (snap.price.startsWith("$")) snap.price else "$${snap.price}"
-                                Text(
-                                    text = displayPrice,
-                                    style = TextStyle(
-                                        fontFamily = Fraunces,
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontSize = 28.sp,
-                                        color = SnapTextPrimary
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    val displayPrice = when {
+                                        snap.price.startsWith("$") || snap.price.startsWith("₹") -> snap.price
+                                        else -> "$${snap.price}"
+                                    }
+                                    Text(
+                                        text = displayPrice,
+                                        style = TextStyle(
+                                            fontFamily = Fraunces,
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 28.sp,
+                                            color = SnapTextPrimary
+                                        )
                                     )
-                                )
 
-                                Text(
-                                    text = "Lowest Price",
-                                    style = TextStyle(
-                                        fontFamily = Inter,
-                                        fontWeight = FontWeight.Normal,
-                                        fontSize = 12.sp,
-                                        color = SnapTextSecondary
+                                    Text(
+                                        text = "Lowest Price",
+                                        style = TextStyle(
+                                            fontFamily = Inter,
+                                            fontWeight = FontWeight.Normal,
+                                            fontSize = 12.sp,
+                                            color = SnapTextSecondary
+                                        )
                                     )
-                                )
+                                }
                             }
-                        }
 
-                        Spacer(modifier = Modifier.height(32.dp))
+                            Spacer(modifier = Modifier.height(32.dp))
+                        } else {
+                            Spacer(modifier = Modifier.height(12.dp))
+                        }
 
                         // Order Now button
                         Button(
@@ -379,6 +379,62 @@ private fun SnapDetailsContent(
     }
 }
 
+@Composable
+private fun SnapDetailsVendorRow(
+    snap: Snap,
+    modifier: Modifier = Modifier,
+) {
+    val scopeLabel = snapSearchModeLabel(snap.searchMode)
+    val vendorStyle = TextStyle(
+        fontFamily = PlusJakartaSans,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp,
+        color = SnapTextSecondary,
+        textDecoration = TextDecoration.Underline,
+    )
+    val metaStyle = TextStyle(
+        fontFamily = PlusJakartaSans,
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp,
+        color = SnapTextSecondary,
+    )
+
+    Row(
+        modifier = modifier.testTag("snap_details_vendor_row"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (snap.brand.isNotBlank()) {
+            Text(
+                text = snap.brand,
+                style = vendorStyle,
+                modifier = Modifier.testTag("snap_details_vendor_name"),
+            )
+        }
+        if (snap.brand.isNotBlank() && scopeLabel != null) {
+            Text(
+                text = "  •  ",
+                style = metaStyle,
+            )
+        }
+        if (scopeLabel != null) {
+            Text(
+                text = scopeLabel,
+                style = metaStyle,
+                modifier = Modifier.testTag("snap_details_scope_badge"),
+            )
+        }
+    }
+}
+
+@Composable
+private fun snapSearchModeLabel(mode: String): String? {
+    return when (mode.lowercase()) {
+        "worldwide" -> stringResource(R.string.confirm_photo_scope_worldwide)
+        "local" -> stringResource(R.string.confirm_photo_scope_local)
+        else -> mode.takeIf { it.isNotBlank() }?.replaceFirstChar { it.uppercase() }
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun SnapDetailsScreenPreview() {
@@ -392,7 +448,8 @@ private fun SnapDetailsScreenPreview() {
                         title = "Sony WH-CH520 Wireless Headphones",
                         price = "$199",
                         brand = "Sony",
-                        description = "Sony wireless over-ear headphones with superior sound quality, noise cancellation, and up to 50 hours of battery life."
+                        description = "Sony wireless over-ear headphones with superior sound quality, noise cancellation, and up to 50 hours of battery life.",
+                        searchMode = "worldwide",
                     )
                 ),
                 onAction = {}

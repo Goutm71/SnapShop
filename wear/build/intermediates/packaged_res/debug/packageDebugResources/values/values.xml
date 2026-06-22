@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#1A1028</color>
+    <string name="wear_app_name">Snap Shop</string>
+    <string name="wear_details_continue_on_phone">Open on Phone</string>
+    <string name="wear_home_recent_searches">Recents</string>
+    <string name="wear_home_scan_on_phone">Scan on Phone</string>
+    <string name="wear_home_subtitle">Quick actions on your phone</string>
+    <string name="wear_notification_channel_name">Snap Shop</string>
+    <string name="wear_notification_product_found">Product found</string>
+    <string name="wear_notification_recommendation">New recommendation</string>
+    <string name="wear_notification_search_completed">Search completed</string>
+    <string name="wear_opening_phone">Opening phone…</string>
+    <string name="wear_phone_unavailable">Phone unavailable</string>
+    <string name="wear_recent_count">%d searches</string>
+    <string name="wear_recent_empty">No searches yet.\nScan on your phone.</string>
+    <string name="wear_recent_title">Recent</string>
+</resources>

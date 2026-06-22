@@ -16,6 +16,8 @@ import com.snapshop.app.data.remote.dto.SignInDataDto
 import com.snapshop.app.data.remote.dto.VerifyOtpDataDto
 import com.snapshop.app.data.remote.dto.SnapDto
 import com.snapshop.app.data.remote.dto.SubscriptionPlanDto
+import com.snapshop.app.data.remote.dto.SubscriptionSettingsDataDto
+import com.snapshop.app.core.common.AppConstants
 import com.snapshop.app.data.remote.dto.UserDto
 
 fun ForgotPasswordResponseDto.toDomain(): ResetSession = ResetSession(
@@ -83,7 +85,10 @@ fun UserDto.toDomain(): User = User(
     mobileNumber = mobileNumber.orEmpty(),
     avatarUrl = avatarUrl,
     snapsUsed = if (id == "user_001") 4 else 6,
-    snapsTotal = 10,
+    snapsTotal = AppConstants.FREE_SEARCH_LIMIT,
+    planName = if (id == "user_001") "Yearly Plan" else "Free",
+    subscriptionType = if (id == "user_001") "premium" else "free",
+    isSubscribed = id == "user_001",
 )
 
 fun ProductDto.toDomain(): Product = Product(
@@ -114,13 +119,20 @@ fun SnapDto.toDomain(): Snap = Snap(
 )
 
 fun SubscriptionPlanDto.toDomain(): SubscriptionPlan = SubscriptionPlan(
-    id = id,
-    name = name,
-    price = price,
-    billingPeriod = billingPeriod,
-    features = features,
+    id = resolveId(),
+    name = resolveName(),
+    price = resolvePrice(),
+    billingPeriod = resolveBillingPeriod(),
+    features = features.orEmpty(),
     isPopular = isPopular,
 )
+
+fun ApiResponseDto<SubscriptionSettingsDataDto>.toSubscriptionPlans(): List<SubscriptionPlan> {
+    if (statusCode != 200) {
+        throw IllegalStateException(message)
+    }
+    return data?.resolvePlans().orEmpty().map { it.toDomain() }
+}
 
 fun List<ProductDto>.toDomainProducts(): List<Product> = map { it.toDomain() }
 fun List<SnapDto>.toDomainSnaps(): List<Snap> = map { it.toDomain() }

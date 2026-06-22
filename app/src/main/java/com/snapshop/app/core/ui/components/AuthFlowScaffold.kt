@@ -1,6 +1,5 @@
 package com.snapshop.app.core.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.snapshop.app.core.ui.insets.snapNavigationBarPadding
 import com.snapshop.app.core.ui.insets.snapStatusBarPadding
+import com.snapshop.app.core.ui.layout.SnapContentContainer
 import com.snapshop.app.core.ui.theme.SnapSpacing
 
 @Composable
@@ -24,19 +24,24 @@ fun AuthFlowScaffold(
     testTag: String = "auth_flow_scaffold",
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .snapStatusBarPadding()
-            .snapNavigationBarPadding()
-            .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = SnapSpacing.authHorizontalPadding)
-            .padding(top = SnapSpacing.xxxl, bottom = SnapSpacing.xxxl)
-            .testTag(testTag),
+    SnapContentContainer(
+        modifier = modifier,
+        maxWidth = SnapSpacing.authContentMaxWidth,
     ) {
-        AppBackButton(onClick = onBackClick)
-        Spacer(modifier = Modifier.height(SnapSpacing.authHeaderTopGap))
-        content()
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .snapStatusBarPadding()
+                .snapNavigationBarPadding()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = SnapSpacing.authHorizontalPadding)
+                .padding(top = SnapSpacing.xxxl, bottom = SnapSpacing.xxxl)
+                .testTag(testTag),
+        ) {
+            AppBackButton(onClick = onBackClick)
+            Spacer(modifier = Modifier.height(SnapSpacing.authHeaderTopGap))
+            content()
+        }
     }
 }

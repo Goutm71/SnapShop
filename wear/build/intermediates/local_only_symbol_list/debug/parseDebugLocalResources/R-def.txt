@@ -1,0 +1,25 @@
+R_DEF: Internal format may change without notice
+local
+color ic_launcher_background
+drawable ic_launcher_foreground
+drawable ic_launcher_foreground_background
+drawable ic_wear_camera
+drawable ic_wear_chevron
+drawable ic_wear_history
+drawable ic_wear_logo
+drawable ic_wear_phone
+drawable ic_wear_product
+string wear_app_name
+string wear_details_continue_on_phone
+string wear_home_recent_searches
+string wear_home_scan_on_phone
+string wear_home_subtitle
+string wear_notification_channel_name
+string wear_notification_product_found
+string wear_notification_recommendation
+string wear_notification_search_completed
+string wear_opening_phone
+string wear_phone_unavailable
+string wear_recent_count
+string wear_recent_empty
+string wear_recent_title

@@ -5,9 +5,16 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.yield
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -15,20 +22,28 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.zIndex
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
+import com.snapshop.app.SnapShopApplication
+import com.snapshop.app.core.wear.WearPhoneAction
+import com.snapshop.app.core.wear.WearPhoneNavigationCoordinator
 import com.snapshop.app.core.ui.components.AppBottomNavBar
 import com.snapshop.app.core.ui.insets.snapNavigationBarPadding
 import com.snapshop.app.core.ui.theme.snapAppBackground
+import com.snapshop.app.feature.auth.forgotpassword.forgotPasswordGraph
 import com.snapshop.app.feature.camera.CameraScreen
 import com.snapshop.app.feature.camera.confirm.ConfirmPhotoScreen
 import com.snapshop.app.feature.login.LoginScreen
+import com.snapshop.app.feature.merchant.automation.MerchantAutomationScreen
+import com.snapshop.app.feature.profile.delete.DeleteAccountScreen
 import com.snapshop.app.feature.profile.edit.EditProfileScreen
-import com.snapshop.app.feature.auth.forgotpassword.forgotPasswordGraph
+import com.snapshop.app.feature.profile.password.ChangePasswordScreen
+import com.snapshop.app.feature.profile.privacy.PrivacyPolicyScreen
 import com.snapshop.app.feature.registration.RegistrationScreen
 import com.snapshop.app.feature.search.nomatch.NoMatchScreen
 import com.snapshop.app.feature.search.processing.SearchingScreen
@@ -37,14 +52,11 @@ import com.snapshop.app.feature.snaps.detail.SnapDetailsScreen
 import com.snapshop.app.feature.splash.SplashScreen
 import com.snapshop.app.feature.subscription.SubscriptionScreen
 import com.snapshop.app.feature.subscription.success.SubscriptionSuccessScreen
-import com.snapshop.app.feature.profile.delete.DeleteAccountScreen
-import com.snapshop.app.feature.profile.password.ChangePasswordScreen
-import com.snapshop.app.feature.profile.privacy.PrivacyPolicyScreen
-import com.snapshop.app.SnapShopApplication
 
 @Composable
 fun NavigationGraph(
     isAuthenticated: Boolean,
+    wearPhoneNavigationCoordinator: WearPhoneNavigationCoordinator,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -55,20 +67,52 @@ fun NavigationGraph(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
+    DisposableEffect(navController) {
+        val listener = androidx.navigation.NavController.OnDestinationChangedListener { _, destination, _ ->
+            NavTimingTracker.destinationChanged(destination.routeLabel())
+        }
+        navController.addOnDestinationChangedListener(listener)
+        onDispose {
+            navController.removeOnDestinationChangedListener(listener)
+        }
+    }
+
     LaunchedEffect(isFreshProcessLaunch) {
         if (isFreshProcessLaunch) {
             navController.navigateAndClearBackStack(Splash)
         }
     }
 
+    LaunchedEffect(navController, isAuthenticated) {
+        wearPhoneNavigationCoordinator.pendingAction.collect { action ->
+            if (action == null) return@collect
+            if (isAuthenticated) {
+                when (action) {
+                    WearPhoneAction.OpenCamera -> {
+                        navController.navigate(Camera) { launchSingleTop = true }
+                    }
+                    is WearPhoneAction.OpenSearchResult -> {
+                        navController.navigate(SearchResult(resultId = action.resultId)) {
+                            launchSingleTop = true
+                        }
+                    }
+                    WearPhoneAction.OpenApp -> {
+                        navController.navigateTopLevel(Home)
+                    }
+                }
+            }
+            wearPhoneNavigationCoordinator.consumeAction()
+        }
+    }
+
     LaunchedEffect(isAuthenticated, currentDestination) {
         if (!isAuthenticated) {
             val isAuthRoute = currentDestination?.hasRoute<Splash>() == true ||
-                    currentDestination?.hasRoute<Login>() == true ||
-                    currentDestination?.hasRoute<Register>() == true ||
-                    currentDestination?.hasRoute<OTPVerification>() == true ||
-                    currentDestination?.hasRoute<ForgotPassword>() == true ||
-                    currentDestination?.hasRoute<ResetPassword>() == true
+                currentDestination?.hasRoute<Login>() == true ||
+                currentDestination?.hasRoute<Register>() == true ||
+                currentDestination?.hasRoute<OTPVerification>() == true ||
+                currentDestination?.hasRoute<ForgotPassword>() == true ||
+                currentDestination?.hasRoute<ResetPassword>() == true
 
             if (currentDestination != null && !isAuthRoute) {
                 navController.navigate(Login) {
@@ -80,20 +124,165 @@ fun NavigationGraph(
     }
 
     val showBottomBar = isAuthenticated && currentDestination.showsBottomNav()
+    val isOverlayOpen = currentDestination?.isFullscreenOverlay() == true
     val showMainTabHost = isAuthenticated &&
         currentDestination?.hierarchy?.any { it.hasRoute<Main>() } == true
-    val selectedBottomNavItem = BottomNavItem.items.firstOrNull { it.isSelected(currentDestination) }
+    val tabFromDestination = BottomNavItem.items.firstOrNull { it.isSelected(currentDestination) }
+    var lastTabKey by rememberSaveable { mutableStateOf(BottomNavItem.HomeTab.routeKey()) }
+    LaunchedEffect(tabFromDestination) {
+        if (tabFromDestination != null) {
+            lastTabKey = tabFromDestination.routeKey()
+        }
+    }
+    val selectedBottomNavItem = tabFromDestination
+        ?: bottomNavItemFromKey(lastTabKey)
+        ?: BottomNavItem.HomeTab
+    val mainTabHostSelectedTab = tabFromDestination
+        ?: bottomNavItemFromKey(lastTabKey)
         ?: BottomNavItem.HomeTab
 
     val mainBackStackEntry = if (showMainTabHost) {
-        remember(navController) { navController.getBackStackEntry<Main>() }
+        runCatching { navController.getBackStackEntry<Main>() }.getOrNull()
     } else {
         null
     }
+    val keepMainTabHost = mainBackStackEntry != null && showMainTabHost
 
+    var suppressHiddenTabKeepAlive by remember { mutableStateOf(false) }
+    var resumeMainTabHostAfterOverlay by remember { mutableStateOf(true) }
+    LaunchedEffect(isOverlayOpen) {
+        if (isOverlayOpen) {
+            suppressHiddenTabKeepAlive = true
+            resumeMainTabHostAfterOverlay = false
+        } else {
+            // Let CameraX / overlay surfaces finish closing before restoring tab content.
+            repeat(4) { withFrameNanos { } }
+            delay(150)
+            resumeMainTabHostAfterOverlay = true
+            yield()
+            withFrameNanos { }
+            suppressHiddenTabKeepAlive = false
+        }
+    }
     val onBottomNavItemSelected = remember(navController) {
         { item: BottomNavItem ->
             navController.navigateTopLevel(item.route)
+        }
+    }
+
+    val navHostContent: @Composable (Modifier) -> Unit = { contentModifier ->
+        Box(modifier = contentModifier) {
+            NavHost(
+                navController = navController,
+                startDestination = Splash,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .zIndex(if (isOverlayOpen) 2f else 0f),
+                enterTransition = TabNavDefaults.enter,
+                exitTransition = TabNavDefaults.exit,
+                popEnterTransition = TabNavDefaults.popEnter,
+                popExitTransition = TabNavDefaults.popExit,
+                sizeTransform = TabNavDefaults.sizeTransform,
+            ) {
+                composable<Splash> {
+                    NavScreenLifecycle(screenName = "Splash") {
+                        SplashScreen(
+                            onNavigateToHome = {
+                                navController.navigateAndClearBackStack(Home)
+                            },
+                            onNavigateToLogin = {
+                                navController.navigateAndClearBackStack(Login)
+                            },
+                        )
+                    }
+                }
+
+                composable<Login> {
+                    NavScreenLifecycle(screenName = "Login") {
+                        LoginScreen(
+                            onNavigateToHome = {
+                                navController.navigateAndClearBackStack(Home)
+                            },
+                            onNavigateToForgotPassword = {
+                                navController.navigate(ForgotPassword)
+                            },
+                            onNavigateToRegister = {
+                                navController.navigate(Register)
+                            },
+                        )
+                    }
+                }
+
+                composable<Register> {
+                    NavScreenLifecycle(screenName = "Register") {
+                        RegistrationScreen(
+                            onNavigateToLogin = {
+                                navController.navigate(Login) {
+                                    popUpTo(Register) { inclusive = true }
+                                    launchSingleTop = true
+                                }
+                            },
+                            onNavigateToOtpVerification = { email, mobileNumber ->
+                                navController.navigate(
+                                    OTPVerification(
+                                        email = email,
+                                        mobileNumber = mobileNumber,
+                                        flow = OtpVerificationFlow.Registration,
+                                    ),
+                                ) {
+                                    launchSingleTop = true
+                                }
+                            },
+                        )
+                    }
+                }
+
+                forgotPasswordGraph(navController)
+
+                navigation<Main>(startDestination = Home) {
+                    mainTabRoutes()
+                    mainOverlayRoutes(navController)
+                }
+            }
+
+            if (keepMainTabHost && !isOverlayOpen && resumeMainTabHostAfterOverlay) {
+                MainTabHost(
+                    mainEntry = mainBackStackEntry,
+                    selectedTab = mainTabHostSelectedTab,
+                    keepHiddenTabsAlive = showBottomBar && !suppressHiddenTabKeepAlive,
+                    drawTabs = showBottomBar,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .zIndex(1f),
+                    onNavigateToCamera = {
+                        navController.navigate(Camera) { launchSingleTop = true }
+                    },
+                    onNavigateToSubscription = {
+                        navController.navigate(Subscription) { launchSingleTop = true }
+                    },
+                    onNavigateToSnapDetails = { snapId ->
+                        NavTimingTracker.navigationClick("SnapsScreen", "SnapDetails($snapId)")
+                        navController.navigate(SnapDetails(snapId = snapId)) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onNavigateToChangePassword = {
+                        navController.navigateProfileOverlay(ChangePassword, "ProfileScreen")
+                    },
+                    onNavigateToDeleteAccount = {
+                        navController.navigateProfileOverlay(DeleteAccount, "ProfileScreen")
+                    },
+                    onNavigateToPrivacyPolicy = {
+                        navController.navigateProfileOverlay(PrivacyPolicy, "ProfileScreen")
+                    },
+                    onNavigateToSubscriptionFromProfile = {
+                        navController.navigate(Subscription) { launchSingleTop = true }
+                    },
+                    onNavigateToEditProfile = {
+                        navController.navigateProfileOverlay(EditProfile, "ProfileScreen")
+                    },
+                )
+            }
         }
     }
 
@@ -119,164 +308,36 @@ fun NavigationGraph(
                 }
             },
         ) { innerPadding ->
-            Box(
-                modifier = Modifier
+            navHostContent(
+                Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
-            ) {
-                NavHost(
-                    navController = navController,
-                    startDestination = Splash,
-                    modifier = Modifier.fillMaxSize(),
-                    enterTransition = TabNavDefaults.enter,
-                    exitTransition = TabNavDefaults.exit,
-                    popEnterTransition = TabNavDefaults.popEnter,
-                    popExitTransition = TabNavDefaults.popExit,
-                    sizeTransform = TabNavDefaults.sizeTransform,
-                ) {
-                    authGraph(navController)
-                    mainGraph(navController)
-                }
-
-                if (mainBackStackEntry != null && showBottomBar) {
-                    MainTabHost(
-                        mainEntry = mainBackStackEntry,
-                        selectedTab = selectedBottomNavItem,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .zIndex(1f),
-                        onNavigateToCamera = {
-                            navController.navigate(Camera) {
-                                launchSingleTop = true
-                            }
-                        },
-                        onNavigateToSubscription = {
-                            navController.navigate(Subscription) {
-                                launchSingleTop = true
-                            }
-                        },
-                        onNavigateToSnapDetails = { snapId ->
-                            navController.navigate(SnapDetails(snapId = snapId)) {
-                                launchSingleTop = true
-                            }
-                        },
-                        onNavigateToChangePassword = {
-                            navController.navigate(ChangePassword) {
-                                launchSingleTop = true
-                            }
-                        },
-                        onNavigateToDeleteAccount = {
-                            navController.navigate(DeleteAccount) {
-                                launchSingleTop = true
-                            }
-                        },
-                        onNavigateToPrivacyPolicy = {
-                            navController.navigate(PrivacyPolicy) {
-                                launchSingleTop = true
-                            }
-                        },
-                        onNavigateToSubscriptionFromProfile = {
-                            navController.navigate(Subscription) {
-                                launchSingleTop = true
-                            }
-                        },
-                        onNavigateToEditProfile = {
-                            navController.navigate(EditProfile) {
-                                launchSingleTop = true
-                            }
-                        },
-                    )
-                }
-            }
+            )
         }
     }
 }
 
-private fun androidx.navigation.NavGraphBuilder.authGraph(
-    navController: androidx.navigation.NavHostController,
-) {
-    composable<Splash> {
-        SplashScreen(
-            onNavigateToHome = {
-                navController.navigateAndClearBackStack(Home)
-            },
-            onNavigateToLogin = {
-                navController.navigateAndClearBackStack(Login)
-            },
-        )
-    }
-
-    composable<Login> {
-        LoginScreen(
-            onNavigateToHome = {
-                navController.navigateAndClearBackStack(Home)
-            },
-            onNavigateToForgotPassword = {
-                navController.navigate(ForgotPassword)
-            },
-            onNavigateToRegister = {
-                navController.navigate(Register)
-            },
-        )
-    }
-
-    composable<Register> {
-        RegistrationScreen(
-            onNavigateToLogin = {
-                navController.navigate(Login) {
-                    popUpTo(Register) { inclusive = true }
-                    launchSingleTop = true
-                }
-            },
-            onNavigateToOtpVerification = { email, mobileNumber ->
-                navController.navigate(
-                    OTPVerification(
-                        email = email,
-                        mobileNumber = mobileNumber,
-                        flow = OtpVerificationFlow.Registration,
-                    ),
-                ) {
-                    popUpTo(Register) { inclusive = true }
-                    launchSingleTop = true
-                }
-            },
-        )
-    }
-
-    forgotPasswordGraph(navController)
+private fun NavGraphBuilder.mainTabRoutes() {
+    composable<Home> { TabNavPlaceholder() }
+    composable<Snaps> { TabNavPlaceholder() }
+    composable<Profile> { TabNavPlaceholder() }
 }
 
-private fun androidx.navigation.NavGraphBuilder.mainGraph(
-    navController: androidx.navigation.NavHostController,
-) {
-    navigation<Main>(
-        startDestination = Home,
-    ) {
-        composable<Home> {
-            TabNavPlaceholder()
+private fun NavGraphBuilder.mainOverlayRoutes(navController: NavHostController) {
+    instantComposable<EditProfile> {
+        NavScreenLifecycle(screenName = "EditProfile") {
+            EditProfileScreen(onNavigateBack = { navController.exitOverlay() })
         }
+    }
 
-        composable<Snaps> {
-            TabNavPlaceholder()
+    instantComposable<ChangePassword> {
+        NavScreenLifecycle(screenName = "ChangePassword") {
+            ChangePasswordScreen(onNavigateBack = { navController.exitOverlay() })
         }
+    }
 
-        composable<Profile> {
-            TabNavPlaceholder()
-        }
-
-        composable<EditProfile> {
-            EditProfileScreen(
-                onNavigateBack = { navController.exitOverlay() }
-            )
-        }
-
-        composable<ChangePassword> {
-            ChangePasswordScreen(
-                onNavigateBack = { navController.exitOverlay() }
-            )
-        }
-
-        composable<DeleteAccount> {
+    instantComposable<DeleteAccount> {
+        NavScreenLifecycle(screenName = "DeleteAccount") {
             DeleteAccountScreen(
                 onNavigateBack = { navController.exitOverlay() },
                 onNavigateToSplash = {
@@ -284,17 +345,19 @@ private fun androidx.navigation.NavGraphBuilder.mainGraph(
                         popUpTo(Home) { inclusive = true }
                         launchSingleTop = true
                     }
-                }
+                },
             )
         }
+    }
 
-        composable<PrivacyPolicy> {
-            PrivacyPolicyScreen(
-                onNavigateBack = { navController.exitOverlay() }
-            )
+    instantComposable<PrivacyPolicy> {
+        NavScreenLifecycle(screenName = "PrivacyPolicy") {
+            PrivacyPolicyScreen(onNavigateBack = { navController.exitOverlay() })
         }
+    }
 
-        composable<Camera> {
+    instantComposable<Camera> {
+        NavScreenLifecycle(screenName = "Camera") {
             CameraScreen(
                 onNavigateToSearchScope = { imageUri ->
                     navController.navigate(ConfirmPhoto(imageUri = imageUri)) {
@@ -303,12 +366,15 @@ private fun androidx.navigation.NavGraphBuilder.mainGraph(
                     }
                 },
                 onNavigateBackHome = {
+                    NavTimingTracker.navigationClick("CameraScreen", "popBackStack→Home")
                     navController.popBackStack()
                 },
             )
         }
+    }
 
-        composable<ConfirmPhoto> {
+    instantComposable<ConfirmPhoto> {
+        NavScreenLifecycle(screenName = "ConfirmPhoto") {
             ConfirmPhotoScreen(
                 onNavigateBackToCamera = {
                     navController.navigate(Camera) {
@@ -334,19 +400,44 @@ private fun androidx.navigation.NavGraphBuilder.mainGraph(
                 },
             )
         }
+    }
 
-        composable<SnapDetails> {
+    instantComposable<SnapDetails> {
+        NavScreenLifecycle(screenName = "SnapDetails") {
             SnapDetailsScreen(
-                onNavigateBack = {
-                    navController.popBackStack()
-                }
+                onNavigateBack = { navController.exitOverlay() },
+                onNavigateToMerchantAutomation = { merchantUrl, merchantName, resultId ->
+                    navController.navigate(
+                        MerchantAutomation(
+                            merchantUrl = merchantUrl,
+                            merchantName = merchantName,
+                            resultId = resultId,
+                        ),
+                    ) {
+                        launchSingleTop = true
+                    }
+                },
             )
         }
+    }
 
-        composable<Searching> {
+    instantComposable<Searching> {
+        NavScreenLifecycle(screenName = "Searching") {
             SearchingScreen(
                 onNavigateToSearchResult = { resultId ->
                     navController.navigate(SearchResult(resultId = resultId)) {
+                        popUpTo<Searching> { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                onNavigateToMerchantAutomation = { merchantUrl, merchantName, resultId ->
+                    navController.navigate(
+                        MerchantAutomation(
+                            merchantUrl = merchantUrl,
+                            merchantName = merchantName,
+                            resultId = resultId,
+                        ),
+                    ) {
                         popUpTo<Searching> { inclusive = true }
                         launchSingleTop = true
                     }
@@ -357,27 +448,44 @@ private fun androidx.navigation.NavGraphBuilder.mainGraph(
                         launchSingleTop = true
                     }
                 },
-                onNavigateBack = {
-                    navController.popBackStack()
-                },
+                onNavigateBack = { navController.popBackStack() },
             )
         }
+    }
 
-        composable<SearchResult> {
+    instantComposable<SearchResult> {
+        NavScreenLifecycle(screenName = "SearchResult") {
             SearchResultScreen(
-                onNavigateToHome = {
-                    navController.exitToHomeTab()
-                },
+                onNavigateToHome = { navController.exitToHomeTab() },
                 onNavigateToCamera = {
                     navController.navigate(Camera) {
                         popUpTo<Home> { inclusive = false }
                         launchSingleTop = true
                     }
                 },
+                onNavigateToMerchantAutomation = { merchantUrl, merchantName, resultId ->
+                    navController.navigate(
+                        MerchantAutomation(
+                            merchantUrl = merchantUrl,
+                            merchantName = merchantName,
+                            resultId = resultId,
+                        ),
+                    ) {
+                        launchSingleTop = true
+                    }
+                },
             )
         }
+    }
 
-        composable<NoMatch> {
+    instantComposable<MerchantAutomation> {
+        NavScreenLifecycle(screenName = "MerchantAutomation") {
+            MerchantAutomationScreen(onNavigateBack = { navController.popBackStack() })
+        }
+    }
+
+    instantComposable<NoMatch> {
+        NavScreenLifecycle(screenName = "NoMatch") {
             NoMatchScreen(
                 onNavigateToCamera = {
                     navController.navigate(Camera) {
@@ -385,13 +493,13 @@ private fun androidx.navigation.NavGraphBuilder.mainGraph(
                         launchSingleTop = true
                     }
                 },
-                onNavigateToHome = {
-                    navController.exitToHomeTab()
-                }
+                onNavigateToHome = { navController.exitToHomeTab() },
             )
         }
+    }
 
-        composable<Subscription> {
+    instantComposable<Subscription> {
+        NavScreenLifecycle(screenName = "Subscription") {
             SubscriptionScreen(
                 onNavigateBack = { navController.popBackStack() },
                 onNavigateToSuccess = {
@@ -399,18 +507,29 @@ private fun androidx.navigation.NavGraphBuilder.mainGraph(
                         popUpTo<Subscription> { inclusive = true }
                         launchSingleTop = true
                     }
-                }
-            )
-        }
-
-        composable<SubscriptionSuccess> {
-            SubscriptionSuccessScreen(
-                onNavigateToHome = {
-                    navController.exitToHomeTab()
                 },
             )
         }
     }
+
+    instantComposable<SubscriptionSuccess> {
+        NavScreenLifecycle(screenName = "SubscriptionSuccess") {
+            SubscriptionSuccessScreen(onNavigateToHome = { navController.exitToHomeTab() })
+        }
+    }
+}
+
+private inline fun <reified T : Any> NavGraphBuilder.instantComposable(
+    noinline content: @Composable () -> Unit,
+) {
+    composable<T>(
+        enterTransition = OverlayNavDefaults.enter,
+        exitTransition = OverlayNavDefaults.exit,
+        popEnterTransition = OverlayNavDefaults.popEnter,
+        popExitTransition = OverlayNavDefaults.popExit,
+        sizeTransform = OverlayNavDefaults.sizeTransform,
+        content = { content() },
+    )
 }
 
 @Composable

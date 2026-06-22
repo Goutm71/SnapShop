@@ -2,7 +2,7 @@ package com.snapshop.app.data.repository.remote
 
 import com.snapshop.app.core.common.ApiResult
 import com.snapshop.app.core.model.SubscriptionPlan
-import com.snapshop.app.data.mapper.toDomainPlans
+import com.snapshop.app.data.mapper.toSubscriptionPlans
 import com.snapshop.app.data.remote.api.SubscriptionApi
 import com.snapshop.app.data.repository.BaseRepository
 import com.snapshop.app.data.repository.SubscriptionRepository
@@ -18,10 +18,10 @@ class RemoteSubscriptionRepository @Inject constructor(
 
     override fun getPlans(): Flow<ApiResult<List<SubscriptionPlan>>> =
         safeFlowApiCall {
-            subscriptionApi.getPlans()
+            subscriptionApi.getSubscriptionSettings()
         }.map { result ->
             when (result) {
-                is ApiResult.Success -> ApiResult.Success(result.data.plans.toDomainPlans())
+                is ApiResult.Success -> ApiResult.Success(result.data.toSubscriptionPlans())
                 is ApiResult.Error -> result
                 is ApiResult.Loading -> ApiResult.Loading
             }

@@ -2,16 +2,19 @@ package com.snapshop.app.feature.search.processing
 
 import android.content.Context
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.snapshop.app.R
 import com.snapshop.app.core.common.ApiResult
-import com.snapshop.app.core.model.SearchQuota
+import com.snapshop.app.core.merchant.MerchantRanker
 import com.snapshop.app.core.model.VisualSearchResult
+import com.snapshop.app.core.navigation.NavTimingTracker
 import com.snapshop.app.core.navigation.Searching
 import com.snapshop.app.core.util.DispatcherProvider
+import com.snapshop.app.core.wear.WearNotificationBridge
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
@@ -23,6 +26,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import com.snapshop.app.core.common.sendUiEvent
 import javax.inject.Inject
@@ -32,6 +36,8 @@ class SearchingViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     @ApplicationContext private val context: Context,
     private val itemSearchRepository: ItemSearchRepository,
+    private val merchantRanker: MerchantRanker,
+    private val wearNotificationBridge: WearNotificationBridge,
     private val dispatchers: DispatcherProvider,
 ) : ViewModel() {
 
@@ -47,6 +53,7 @@ class SearchingViewModel @Inject constructor(
     private var searchJob: Job? = null
 
     init {
+        NavTimingTracker.viewModelInit("Searching")
         onAction(SearchingUiAction.Start)
     }
 
@@ -66,61 +73,71 @@ class SearchingViewModel @Inject constructor(
         searchJob?.cancel()
         searchJob = viewModelScope.launch(dispatchers.main) {
             val steps = searchStepLabels()
-            var searchQuota = itemSearchRepository.getCachedSearchQuota() ?: defaultSearchQuota()
+            val totalSteps = steps.size
+            var stepIndex = 0
 
-            _uiState.update {
-                SearchingUiState.Processing(
-                    imageUri = imageUri,
-                    progress = 1,
-                    currentStep = steps.first(),
-                    searchCountUsed = searchQuota.used,
-                    searchCountTotal = searchQuota.total,
-                )
-            }
+            updateProcessingState(
+                stepIndex = stepIndex,
+                steps = steps,
+                totalSteps = totalSteps,
+            )
 
             val searchDeferred = async(dispatchers.io) {
-                itemSearchRepository.searchItem(
+                NavTimingTracker.repositoryCallStart("Searching", "searchItem")
+                val result = itemSearchRepository.searchItem(
                     imageUri = imageUri,
                     scope = route.searchScope,
                 )
+                NavTimingTracker.repositoryCallEnd(
+                    "Searching",
+                    "searchItem",
+                    when (result) {
+                        is ApiResult.Success -> "success"
+                        is ApiResult.Error -> "error"
+                        is ApiResult.Loading -> "loading"
+                    },
+                )
+                result
             }
 
-            for (index in steps.indices) {
-                if (searchDeferred.isCompleted) {
-                    searchQuota = latestQuotaFromRepository(searchQuota)
-                }
-
-                _uiState.update {
-                    SearchingUiState.Processing(
-                        imageUri = imageUri,
-                        progress = index + 1,
-                        currentStep = steps[index],
-                        searchCountUsed = searchQuota.used,
-                        searchCountTotal = searchQuota.total,
+            while (isActive && !searchDeferred.isCompleted) {
+                if (stepIndex < steps.lastIndex) {
+                    delay(stepDelayForIndex(stepIndex))
+                    if (!isActive || searchDeferred.isCompleted) break
+                    stepIndex++
+                    updateProcessingState(
+                        stepIndex = stepIndex,
+                        steps = steps,
+                        totalSteps = totalSteps,
                     )
-                }
-                if (index < steps.lastIndex) {
-                    delay(STEP_INTERVAL_MS)
+                } else {
+                    updateProcessingState(
+                        stepIndex = stepIndex,
+                        steps = steps,
+                        totalSteps = totalSteps,
+                        showAlmostThere = false,
+                    )
+                    delay(FINAL_STEP_ROTATE_MS / 2)
+                    if (!isActive || searchDeferred.isCompleted) break
+
+                    updateProcessingState(
+                        stepIndex = stepIndex,
+                        steps = steps,
+                        totalSteps = totalSteps,
+                        showAlmostThere = true,
+                    )
+                    delay(FINAL_STEP_ROTATE_MS / 2)
                 }
             }
+
+            updateProcessingState(
+                stepIndex = steps.lastIndex,
+                steps = steps,
+                totalSteps = totalSteps,
+            )
 
             when (val result = searchDeferred.await()) {
-                is ApiResult.Success -> {
-                    val updatedQuota = when (val visualResult = result.data) {
-                        is VisualSearchResult.Match -> visualResult.searchQuota
-                        VisualSearchResult.NoMatch -> null
-                    } ?: itemSearchRepository.getCachedSearchQuota() ?: searchQuota
-                    _uiState.update {
-                        SearchingUiState.Processing(
-                            imageUri = imageUri,
-                            progress = steps.size,
-                            currentStep = steps.last(),
-                            searchCountUsed = updatedQuota.used,
-                            searchCountTotal = updatedQuota.total,
-                        )
-                    }
-                    handleSearchSuccess(result.data)
-                }
+                is ApiResult.Success -> handleSearchSuccess(result.data)
                 is ApiResult.Error -> setError(
                     message = result.message,
                     type = mapErrorType(result.message),
@@ -130,21 +147,98 @@ class SearchingViewModel @Inject constructor(
         }
     }
 
-    private fun latestQuotaFromRepository(fallback: SearchQuota): SearchQuota =
-        itemSearchRepository.getCachedSearchQuota() ?: fallback
+    private fun updateProcessingState(
+        stepIndex: Int,
+        steps: List<String>,
+        totalSteps: Int,
+        showAlmostThere: Boolean = false,
+    ) {
+        val currentStep = when {
+            showAlmostThere -> context.getString(R.string.searching_step_almost_there)
+            steps.isEmpty() -> ""
+            else -> steps[stepIndex.coerceIn(0, steps.lastIndex)]
+        }
 
-    private fun defaultSearchQuota(): SearchQuota =
-        SearchQuota(used = 0, total = 10, remaining = 10)
+        _uiState.update {
+            SearchingUiState.Processing(
+                imageUri = imageUri,
+                progress = stepIndex + 1,
+                totalSteps = totalSteps,
+                currentStep = currentStep,
+            )
+        }
+    }
 
-    private fun handleSearchSuccess(result: VisualSearchResult) {
+    private fun stepDelayForIndex(stepIndex: Int): Long {
+        return when (stepIndex) {
+            0 -> STEP_UPLOAD_MS
+            1 -> STEP_ANALYZE_MS
+            2 -> STEP_CATEGORY_MS
+            3 -> STEP_MATCHES_MS
+            4 -> STEP_PRICES_MS
+            else -> STEP_DEFAULT_MS
+        }
+    }
+
+    private suspend fun handleSearchSuccess(result: VisualSearchResult) {
         when (result) {
             is VisualSearchResult.Match -> {
-                _uiState.update { SearchingUiState.Success(resultId = result.resultId) }
-                sendEvent(SearchingUiEvent.NavigateToSearchResult(result.resultId))
+                when (val searchResult = itemSearchRepository.getSearchResult(result.resultId)) {
+                    is ApiResult.Success -> {
+                        val productResult = searchResult.data
+                        val bestOption = merchantRanker.selectBestForResult(productResult)
+                        val merchantUrl = bestOption?.buyUrl.orEmpty()
+                        val merchantName = bestOption?.name?.takeIf { it.isNotBlank() }
+                            ?: productResult.vendor
+
+                        _uiState.update { SearchingUiState.Success(resultId = result.resultId) }
+                        notifyWearSearchCompleted(
+                            resultId = result.resultId,
+                            title = productResult.title,
+                        )
+
+                        if (isValidUrl(merchantUrl)) {
+                            sendEvent(
+                                SearchingUiEvent.NavigateToMerchantAutomation(
+                                    merchantUrl = merchantUrl,
+                                    merchantName = merchantName,
+                                    resultId = result.resultId,
+                                ),
+                            )
+                        } else {
+                            sendEvent(SearchingUiEvent.NavigateToSearchResult(result.resultId))
+                        }
+                    }
+                    is ApiResult.Error -> {
+                        _uiState.update { SearchingUiState.Success(resultId = result.resultId) }
+                        notifyWearSearchCompleted(resultId = result.resultId, title = "")
+                        sendEvent(SearchingUiEvent.NavigateToSearchResult(result.resultId))
+                    }
+                    is ApiResult.Loading -> Unit
+                }
             }
             VisualSearchResult.NoMatch -> {
                 _uiState.update { SearchingUiState.NoMatch }
                 sendEvent(SearchingUiEvent.NavigateToNoMatch)
+            }
+        }
+    }
+
+    private fun isValidUrl(url: String): Boolean {
+        return runCatching {
+            val uri = url.toUri()
+            !uri.scheme.isNullOrBlank() && !uri.host.isNullOrBlank()
+        }.getOrDefault(false)
+    }
+
+    private fun notifyWearSearchCompleted(resultId: String, title: String) {
+        viewModelScope.launch(dispatchers.io) {
+            wearNotificationBridge.notifySearchCompleted(
+                resultId = resultId,
+                title = title.ifBlank { "Search result" },
+            )
+            if (title.isNotBlank()) {
+                wearNotificationBridge.notifyProductFound(resultId, title)
             }
         }
     }
@@ -183,6 +277,12 @@ class SearchingViewModel @Inject constructor(
     }
 
     private companion object {
-        const val STEP_INTERVAL_MS = 1_000L
+        const val STEP_UPLOAD_MS = 2_000L
+        const val STEP_ANALYZE_MS = 2_500L
+        const val STEP_CATEGORY_MS = 3_000L
+        const val STEP_MATCHES_MS = 3_500L
+        const val STEP_PRICES_MS = 4_000L
+        const val STEP_DEFAULT_MS = 3_000L
+        const val FINAL_STEP_ROTATE_MS = 2_800L
     }
 }

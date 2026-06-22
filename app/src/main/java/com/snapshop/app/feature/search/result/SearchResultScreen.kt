@@ -76,6 +76,7 @@ import com.snapshop.app.R
 import com.snapshop.app.core.ui.insets.snapNavigationBarPadding
 import com.snapshop.app.core.ui.insets.snapStatusBarPadding
 import com.snapshop.app.core.ui.components.SnapAsyncImage
+import com.snapshop.app.core.ui.components.SnapImageDisplaySize
 import com.snapshop.app.core.model.ProductSearchResult
 import com.snapshop.app.core.model.SearchScope
 import com.snapshop.app.core.ui.theme.AppTheme
@@ -106,6 +107,7 @@ import com.snapshop.app.core.ui.theme.SnapTextPrimary
 fun SearchResultScreen(
     onNavigateToHome: () -> Unit,
     onNavigateToCamera: () -> Unit,
+    onNavigateToMerchantAutomation: (merchantUrl: String, merchantName: String, resultId: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SearchResultViewModel = hiltViewModel(),
 ) {
@@ -148,6 +150,13 @@ fun SearchResultScreen(
                             Toast.LENGTH_SHORT,
                         ).show()
                     }
+                }
+                is SearchResultUiEvent.NavigateToMerchantAutomation -> {
+                    onNavigateToMerchantAutomation(
+                        event.merchantUrl,
+                        event.merchantName,
+                        event.resultId,
+                    )
                 }
                 SearchResultUiEvent.ShowVendorUnavailable -> {
                     Toast.makeText(
@@ -362,6 +371,7 @@ private fun SearchResultProductImage(
         SnapAsyncImage(
             model = imageUrl,
             contentDescription = stringResource(R.string.search_result_image_content_description),
+            displaySize = SnapImageDisplaySize.Hero,
             modifier = modifier,
             contentScale = ContentScale.Crop,
         )

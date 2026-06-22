@@ -6,12 +6,19 @@ import androidx.compose.runtime.Immutable
 data class User(
     val id: String,
     val name: String,
+    val firstName: String = "",
+    val lastName: String = "",
     val email: String,
     val mobileNumber: String = "",
     val avatarUrl: String? = null,
+    val notificationsEnabled: Boolean = false,
     val isVerified: Boolean = true,
     val snapsUsed: Int = 0,
     val snapsTotal: Int = 10,
+    val subscriptionType: String = "free",
+    val planName: String = "Free",
+    val billingCycle: String? = null,
+    val isSubscribed: Boolean = false,
 ) {
     val quota: UserQuota get() = UserQuota(used = snapsUsed, total = snapsTotal)
 }
@@ -68,7 +75,10 @@ data class Snap(
     val title: String,
     val price: String,
     val brand: String,
-    val description: String = ""
+    val description: String = "",
+    val productUrl: String = "",
+    val searchMode: String = "",
+    val searchedAt: String = "",
 )
 
 @Immutable

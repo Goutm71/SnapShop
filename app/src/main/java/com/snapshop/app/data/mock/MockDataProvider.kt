@@ -6,6 +6,9 @@ import com.snapshop.app.data.remote.dto.ApiResponseDto
 import com.snapshop.app.data.remote.dto.AuthRequestDto
 import com.snapshop.app.data.remote.dto.SignInDataDto
 import com.snapshop.app.data.remote.dto.HistoryResponseDto
+import com.snapshop.app.data.remote.dto.ProductSearchHistoryDataDto
+import com.snapshop.app.data.remote.dto.SearchHistoryApiResponse
+import com.snapshop.app.data.remote.dto.SearchHistoryDto
 import com.snapshop.app.data.remote.dto.ProductDto
 import com.snapshop.app.data.remote.dto.ProductsResponseDto
 import com.snapshop.app.data.remote.dto.ForgotPasswordResponseDto
@@ -16,7 +19,7 @@ import com.snapshop.app.data.remote.dto.VerifyOtpRequestDto
 import com.snapshop.app.data.remote.dto.VerifyOtpDataDto
 import com.snapshop.app.data.remote.dto.SnapDto
 import com.snapshop.app.data.remote.dto.SubscriptionPlanDto
-import com.snapshop.app.data.remote.dto.SubscriptionPlansResponseDto
+import com.snapshop.app.data.remote.dto.SubscriptionSettingsDataDto
 import com.snapshop.app.data.remote.dto.UserDto
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -168,10 +171,24 @@ class MockDataProvider @Inject constructor() {
         ),
     )
 
+    fun searchHistoryResponse(): SearchHistoryApiResponse = SearchHistoryApiResponse(
+        statusCode = 200,
+        message = "Search history fetched successfully.",
+        data = ProductSearchHistoryDataDto(history = searchHistoryItems),
+    )
+
+    @Deprecated("Use searchHistoryResponse")
     fun historyResponse(): HistoryResponseDto = HistoryResponseDto(history = historyItems)
 
-    fun subscriptionPlansResponse(): SubscriptionPlansResponseDto =
-        SubscriptionPlansResponseDto(plans = subscriptionPlans)
+    fun subscriptionSettingsResponse(): ApiResponseDto<SubscriptionSettingsDataDto> =
+        ApiResponseDto(
+            statusCode = 200,
+            message = "Subscription settings fetched successfully.",
+            data = SubscriptionSettingsDataDto(
+                plans = subscriptionPlans,
+                freeSearchLimit = AppConstants.FREE_SEARCH_LIMIT,
+            ),
+        )
 
     fun isValidLogin(email: String, password: String): Boolean {
         if (email.isBlank() || password.isBlank()) return false
@@ -542,6 +559,69 @@ class MockDataProvider @Inject constructor() {
                 brand = "Skims",
                 rating = 4.2f,
                 matchScore = 0.76f,
+            ),
+        )
+
+        val searchHistoryItems: List<SearchHistoryDto> = listOf(
+            SearchHistoryDto(
+                id = "snap_001",
+                productImageUrl = "https://picsum.photos/seed/necklace/400/600",
+                imageName = "YUNKAI 925 Sterling Silver Blue Diamond Ear Necklace",
+                price = "$50",
+                sourceSite = "Amazon",
+                productKey = "sterling silver necklace",
+                detailsPageUrl = "https://www.amazon.com",
+                mode = "worldwide",
+            ),
+            SearchHistoryDto(
+                id = "snap_002",
+                productImageUrl = "https://picsum.photos/seed/sneakers/400/600",
+                imageName = "1222 White Running Sneakers",
+                price = "$89",
+                sourceSite = "Nike",
+                productKey = "white running sneakers",
+                detailsPageUrl = "https://www.nike.com",
+                mode = "worldwide",
+            ),
+            SearchHistoryDto(
+                id = "snap_003",
+                productImageUrl = "https://picsum.photos/seed/chair/400/600",
+                imageName = "Mid-Century Accent Grey-Black Chair",
+                price = "$75",
+                sourceSite = "Wayfair",
+                productKey = "accent chair",
+                detailsPageUrl = "https://www.wayfair.com",
+                mode = "local",
+            ),
+            SearchHistoryDto(
+                id = "snap_004",
+                productImageUrl = "https://picsum.photos/seed/headphones/400/600",
+                imageName = "Sony WH-CH520 Wireless Headphones",
+                price = "$199",
+                sourceSite = "Sony",
+                productKey = "wireless headphones",
+                detailsPageUrl = "https://www.sony.com",
+                mode = "worldwide",
+            ),
+            SearchHistoryDto(
+                id = "snap_005",
+                productImageUrl = "https://picsum.photos/seed/lamp/400/600",
+                imageName = "Modern Gold Table Lamp",
+                price = "$120",
+                sourceSite = "IKEA",
+                productKey = "table lamp",
+                detailsPageUrl = "https://www.ikea.com",
+                mode = "local",
+            ),
+            SearchHistoryDto(
+                id = "snap_006",
+                productImageUrl = "https://picsum.photos/seed/coffeemachine/400/600",
+                imageName = "Stainless Steel Coffee Machine",
+                price = "$349",
+                sourceSite = "Breville",
+                productKey = "coffee machine",
+                detailsPageUrl = "https://www.breville.com",
+                mode = "worldwide",
             ),
         )
 

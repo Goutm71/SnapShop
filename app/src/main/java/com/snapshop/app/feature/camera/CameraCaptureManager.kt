@@ -87,7 +87,7 @@ class DefaultCameraCaptureManager @Inject constructor(
     private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun releaseAsync() {
-        mainHandler.post { unbind() }
+        mainHandler.postDelayed({ unbind() }, 32L)
     }
 
     override suspend fun bindPreview(

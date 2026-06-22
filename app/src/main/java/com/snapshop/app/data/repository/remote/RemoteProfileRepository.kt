@@ -15,6 +15,7 @@ import com.snapshop.app.data.repository.BaseRepository
 import com.snapshop.app.data.repository.ProfileRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.onEach
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -26,9 +27,18 @@ class RemoteProfileRepository @Inject constructor(
     private val tokenManager: TokenManager,
 ) : BaseRepository(), ProfileRepository {
 
+    @Volatile
+    private var cachedUser: User? = null
+
+    override fun cachedProfile(): User? = cachedUser
+
     override fun getProfile(): Flow<ApiResult<User>> =
         safeFlowApiCall {
             profileApi.getCustomerDetails().toUser()
+        }.onEach { result ->
+            if (result is ApiResult.Success) {
+                cachedUser = result.data
+            }
         }
 
     override suspend fun updateProfile(
@@ -43,12 +53,20 @@ class RemoteProfileRepository @Inject constructor(
                 mobileNumber = mobileNumber.trim(),
             ),
         ).toUser()
+    }.also { result ->
+        if (result is ApiResult.Success) {
+            cachedUser = result.data
+        }
     }
 
     override suspend fun updateProfileImage(imageUri: Uri): ApiResult<User> = safeApiCall {
         profileApi.updateProfileImage(
             MultipartRequestBuilder.imagePart(context, imageUri),
         ).toUser()
+    }.also { result ->
+        if (result is ApiResult.Success) {
+            cachedUser = result.data
+        }
     }
 
     override suspend fun deleteAccount(password: String): ApiResult<Unit> = safeApiCall {

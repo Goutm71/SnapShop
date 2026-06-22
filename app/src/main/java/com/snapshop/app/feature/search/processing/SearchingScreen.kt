@@ -59,11 +59,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.snapshop.app.R
+import com.snapshop.app.core.navigation.navFirstFrame
 import com.snapshop.app.core.util.decodeUriToImageBitmap
 import com.snapshop.app.core.ui.insets.snapNavigationBarPadding
 import com.snapshop.app.core.ui.insets.snapStatusBarPadding
@@ -91,6 +93,7 @@ import com.snapshop.app.core.ui.theme.SnapSplashGradientStart
 @Composable
 fun SearchingScreen(
     onNavigateToSearchResult: (String) -> Unit,
+    onNavigateToMerchantAutomation: (merchantUrl: String, merchantName: String, resultId: String) -> Unit,
     onNavigateToNoMatch: () -> Unit,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -103,6 +106,12 @@ fun SearchingScreen(
             when (event) {
                 is SearchingUiEvent.NavigateToSearchResult ->
                     onNavigateToSearchResult(event.resultId)
+                is SearchingUiEvent.NavigateToMerchantAutomation ->
+                    onNavigateToMerchantAutomation(
+                        event.merchantUrl,
+                        event.merchantName,
+                        event.resultId,
+                    )
                 SearchingUiEvent.NavigateToNoMatch -> onNavigateToNoMatch()
                 SearchingUiEvent.NavigateToHome -> onNavigateBack()
             }
@@ -142,6 +151,7 @@ private fun SearchingContent(
                     ),
                 ),
             )
+            .navFirstFrame("Searching")
             .testTag("searching_screen"),
     ) {
  /*       SearchingBackgroundGlow(
@@ -198,8 +208,6 @@ private fun SearchingContent(
                     SearchingProgressCard(
                         progress = processingState.progress,
                         totalSteps = processingState.totalSteps,
-                        searchCountUsed = processingState.searchCountUsed,
-                        searchCountTotal = processingState.searchCountTotal,
                         currentStep = processingState.currentStep,
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
@@ -410,14 +418,12 @@ private fun ScanCorner(
 private fun SearchingProgressCard(
     progress: Int,
     totalSteps: Int,
-    searchCountUsed: Int,
-    searchCountTotal: Int,
     currentStep: String,
     modifier: Modifier = Modifier,
 ) {
     val animatedProgress by animateFloatAsState(
-        targetValue = progress.toFloat() / totalSteps.toFloat(),
-        animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing),
+        targetValue = progress.toFloat() / totalSteps.coerceAtLeast(1).toFloat(),
+        animationSpec = tween(durationMillis = 500, easing = FastOutSlowInEasing),
         label = "progress_animation",
     )
 
@@ -456,23 +462,31 @@ private fun SearchingProgressCard(
                     modifier = Modifier.size(SnapSpacing.searchingProgressIconSize),
                 )
 
-                Text(
-                    text = stringResource(R.string.searching_progress_message),
-                    style = SnapSearchingProgressTextStyle,
-                    color = SnapTextPrimary,
-                    maxLines = 1,
-                    modifier = Modifier
-                        .semantics { contentDescription = currentStep }
-                        .testTag("searching_progress_step_text"),
-                )
+                AnimatedContent(
+                    targetState = currentStep,
+                    transitionSpec = {
+                        fadeIn(tween(300)) togetherWith fadeOut(tween(200))
+                    },
+                    label = "searching_step_text_animation",
+                    modifier = Modifier.weight(1f),
+                ) { stepText ->
+                    Text(
+                        text = stepText,
+                        style = SnapSearchingProgressTextStyle,
+                        color = SnapTextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag("searching_progress_step_text"),
+                    )
+                }
             }
 
             SearchingProgressRing(
                 progress = animatedProgress,
                 counterText = stringResource(
                     R.string.searching_progress_counter_format,
-                    searchCountUsed,
-                    searchCountTotal,
+                    progress.coerceAtMost(totalSteps),
+                    totalSteps,
                 ),
                 modifier = Modifier.testTag("searching_progress_ring"),
             )
@@ -573,6 +587,7 @@ private fun SearchingProcessingPreview() {
             uiState = SearchingUiState.Processing(
                 imageUri = null,
                 progress = 1,
+                totalSteps = SearchingUiState.TOTAL_STEPS,
                 currentStep = "Uploading Image",
             ),
             onAction = {},
@@ -588,6 +603,7 @@ private fun SearchingProcessingStepFourPreview() {
             uiState = SearchingUiState.Processing(
                 imageUri = null,
                 progress = 4,
+                totalSteps = SearchingUiState.TOTAL_STEPS,
                 currentStep = "Finding Matches",
             ),
             onAction = {},

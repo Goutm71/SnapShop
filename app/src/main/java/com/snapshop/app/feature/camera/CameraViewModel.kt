@@ -5,6 +5,7 @@ import androidx.camera.view.PreviewView
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.snapshop.app.R
+import com.snapshop.app.core.navigation.NavTimingTracker
 import com.snapshop.app.core.util.DispatcherProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -34,6 +35,7 @@ class CameraViewModel @Inject constructor(
     private var hasRequestedPermission = false
 
     init {
+        NavTimingTracker.viewModelInit("Camera")
         onAction(CameraUiAction.Initialize)
     }
 

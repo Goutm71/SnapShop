@@ -1,0 +1,50 @@
+[
+    {
+        "merged": "/Users/goutam/.gradle/daemon/8.13/com.snapshop.app.wear-debug-46:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "/Users/goutam/.gradle/daemon/8.13/com.snapshop.app.wear-main-48:/drawable/ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "/Users/goutam/.gradle/daemon/8.13/com.snapshop.app.wear-debug-46:/drawable_ic_wear_camera.xml.flat",
+        "source": "/Users/goutam/.gradle/daemon/8.13/com.snapshop.app.wear-main-48:/drawable/ic_wear_camera.xml"
+    },
+    {
+        "merged": "/Users/goutam/.gradle/daemon/8.13/com.snapshop.app.wear-debug-46:/drawable_ic_wear_product.xml.flat",
+        "source": "/Users/goutam/.gradle/daemon/8.13/com.snapshop.app.wear-main-48:/drawable/ic_wear_product.xml"
+    },
+    {
+        "merged": "com.snapshop.app.wear-debug-46:/drawable_ic_wear_product.xml.flat",
+        "source": "com.snapshop.app.wear-main-48:/drawable/ic_wear_product.xml"
+    },
+    {
+        "merged": "/Users/goutam/.gradle/daemon/8.13/com.snapshop.app.wear-debug-46:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "/Users/goutam/.gradle/daemon/8.13/com.snapshop.app.wear-main-48:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "/Users/goutam/.gradle/daemon/8.13/com.snapshop.app.wear-debug-46:/drawable_ic_wear_logo.png.flat",
+        "source": "/Users/goutam/.gradle/daemon/8.13/com.snapshop.app.wear-main-48:/drawable/ic_wear_logo.png"
+    },
+    {
+        "merged": "/Users/goutam/.gradle/daemon/8.13/com.snapshop.app.wear-debug-46:/drawable_ic_launcher_foreground.png.flat",
+        "source": "/Users/goutam/.gradle/daemon/8.13/com.snapshop.app.wear-main-48:/drawable/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "/Users/goutam/.gradle/daemon/8.13/com.snapshop.app.wear-debug-46:/drawable_ic_launcher_foreground_background.xml.flat",
+        "source": "/Users/goutam/.gradle/daemon/8.13/com.snapshop.app.wear-main-48:/drawable/ic_launcher_foreground_background.xml"
+    },
+    {
+        "merged": "/Users/goutam/.gradle/daemon/8.13/com.snapshop.app.wear-debug-46:/drawable_ic_wear_history.xml.flat",
+        "source": "/Users/goutam/.gradle/daemon/8.13/com.snapshop.app.wear-main-48:/drawable/ic_wear_history.xml"
+    },
+    {
+        "merged": "com.snapshop.app.wear-debug-46:/drawable_ic_wear_chevron.xml.flat",
+        "source": "com.snapshop.app.wear-main-48:/drawable/ic_wear_chevron.xml"
+    },
+    {
+        "merged": "/Users/goutam/.gradle/daemon/8.13/com.snapshop.app.wear-debug-46:/drawable_ic_wear_logo.xml.flat",
+        "source": "/Users/goutam/.gradle/daemon/8.13/com.snapshop.app.wear-main-48:/drawable/ic_wear_logo.xml"
+    },
+    {
+        "merged": "/Users/goutam/.gradle/daemon/8.13/com.snapshop.app.wear-debug-46:/drawable_ic_wear_phone.xml.flat",
+        "source": "/Users/goutam/.gradle/daemon/8.13/com.snapshop.app.wear-main-48:/drawable/ic_wear_phone.xml"
+    }
+]

@@ -102,13 +102,26 @@ data class SnapDto(
 )
 
 data class SubscriptionPlanDto(
-    @SerializedName("id") val id: String,
-    @SerializedName("name") val name: String,
-    @SerializedName("price") val price: Double,
-    @SerializedName("billing_period") val billingPeriod: String,
-    @SerializedName("features") val features: List<String>,
+    @SerializedName("_id") val mongoId: String? = null,
+    @SerializedName("id") val id: String? = null,
+    @SerializedName("name") val name: String? = null,
+    @SerializedName("plan_name") val planName: String? = null,
+    @SerializedName("price") val price: Double? = null,
+    @SerializedName("amount") val amount: Double? = null,
+    @SerializedName("billing_period") val billingPeriod: String? = null,
+    @SerializedName("billing_cycle") val billingCycle: String? = null,
+    @SerializedName("features") val features: List<String>? = null,
     @SerializedName("is_popular") val isPopular: Boolean = false,
-)
+) {
+    fun resolveId(): String = id?.takeIf { it.isNotBlank() } ?: mongoId.orEmpty()
+
+    fun resolveName(): String = name?.takeIf { it.isNotBlank() } ?: planName.orEmpty()
+
+    fun resolvePrice(): Double = price ?: amount ?: 0.0
+
+    fun resolveBillingPeriod(): String =
+        billingPeriod?.takeIf { it.isNotBlank() } ?: billingCycle.orEmpty()
+}
 
 data class ProductsResponseDto(
     @SerializedName("products") val products: List<ProductDto>,

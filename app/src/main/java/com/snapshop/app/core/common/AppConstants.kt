@@ -22,4 +22,10 @@ object AppConstants {
     const val MAX_CAPTURED_IMAGE_BYTES = 5L * 1024L * 1024L
     const val CAMERA_CACHE_DIR = "camera"
     const val SUPPORTED_IMAGE_MIME_TYPES = "image/jpeg,image/jpg,image/png"
+
+    const val FREE_SEARCH_LIMIT = 10
+    const val PREMIUM_SEARCH_LIMIT = 999
+
+    /** Smallest-width breakpoint (sw600dp) used to distinguish phones from tablets. */
+    const val TABLET_SMALLEST_WIDTH_DP = 600
 }

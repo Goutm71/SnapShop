@@ -2,7 +2,7 @@ package com.snapshop.app.data.mock
 
 import com.snapshop.app.core.common.ApiResult
 import com.snapshop.app.core.model.Snap
-import com.snapshop.app.data.mapper.toDomainHistory
+import com.snapshop.app.data.mapper.toSearchHistorySnaps
 import com.snapshop.app.data.repository.BaseRepository
 import com.snapshop.app.data.repository.HistoryRepository
 import kotlinx.coroutines.flow.Flow
@@ -18,10 +18,10 @@ class MockHistoryRepository @Inject constructor(
     override fun getHistory(): Flow<ApiResult<List<Snap>>> =
         safeFlowApiCall {
             simulateNetworkLatency()
-            mockApi.getHistory()
+            mockApi.getSearchHistory().toSearchHistorySnaps()
         }.map { result ->
             when (result) {
-                is ApiResult.Success -> ApiResult.Success(result.data.history.toDomainHistory())
+                is ApiResult.Success -> ApiResult.Success(result.data)
                 is ApiResult.Error -> result
                 is ApiResult.Loading -> ApiResult.Loading
             }

@@ -9,7 +9,7 @@ inline fun <reified T : Any> NavDestination?.isRoute(): Boolean =
 
 /**
  * Bottom-nav tab switch. Pops to the nested [Main] graph start destination ([Home])
- * so sibling tab routes swap without extra graph-level work.
+ * so sibling tab routes swap with [saveState] / [restoreState].
  *
  * Selection in the bottom bar must be derived from [NavHostController.currentBackStackEntry]
  * only — optimistic tab state causes the bar to update before NavHost content swaps.
@@ -17,6 +17,8 @@ inline fun <reified T : Any> NavDestination?.isRoute(): Boolean =
 fun NavHostController.navigateTopLevel(route: Any) {
     if (isAtTopLevelTabRoot(route) && !hasOverlayAboveMain()) return
 
+    NavTimingTracker.navigationClick("navigateTopLevel", route.toString())
+    NavDebugLogger.navigationStart("navigateTopLevel", route.toString())
     navigate(route) {
         popUpTo<Home> {
             saveState = true
@@ -24,47 +26,57 @@ fun NavHostController.navigateTopLevel(route: Any) {
         launchSingleTop = true
         restoreState = true
     }
+    NavDebugLogger.navigationComplete(route.toString())
 }
 
 fun NavHostController.navigateAndClearBackStack(route: Any) {
+    NavDebugLogger.navigationStart("navigateAndClearBackStack", route.toString())
     navigate(route) {
-        popUpTo<Splash> {
+        popUpTo(graph.id) {
             inclusive = true
         }
         launchSingleTop = true
     }
+    NavDebugLogger.navigationComplete(route.toString())
 }
 
-/**
- * Exits the current overlay instantly. Tab content in [MainTabHost] is already composed below.
- */
+/** Opens a profile/settings overlay and records navigation timing. */
+fun NavHostController.navigateProfileOverlay(route: Any, source: String) {
+    NavTimingTracker.navigationClick(source, route.toString())
+    NavDebugLogger.navigationStart("navigateProfileOverlay", route.toString())
+    navigate(route) { launchSingleTop = true }
+    NavDebugLogger.navigationComplete(route.toString())
+}
+
+/** Pops the current overlay screen off the back stack. */
 fun NavHostController.exitOverlay() {
+    val route = currentBackStackEntry?.destination?.routeLabel() ?: "unknown"
+    NavTimingTracker.navigationClick("exitOverlay", "popBackStack(from=$route)")
+    NavDebugLogger.navigationStart("exitOverlay", "popBackStack")
     popBackStack()
+    NavDebugLogger.navigationComplete("popBackStack")
 }
 
 /**
- * Closes overlay flow(s) and lands on Home. Pops first for instant reveal, then switches tab if needed.
+ * Returns to [Home] in one navigation transaction, clearing every overlay above it.
  */
 fun NavHostController.exitToHomeTab() {
-    while (hasOverlayAboveMain()) {
-        if (!popBackStack()) break
+    NavDebugLogger.navigationStart("exitToHomeTab", Home.toString())
+    navigate(Home) {
+        popUpTo<Home> {
+            saveState = true
+        }
+        launchSingleTop = true
+        restoreState = true
     }
-    navigateTopLevel(Home)
+    NavDebugLogger.navigationComplete(Home.toString())
 }
 
-/**
- * Exits overlay screens (search, subscription success, etc.) and lands on Home.
- */
-fun NavHostController.navigateHomeFromOverlay() {
-    exitToHomeTab()
-}
+/** @see exitToHomeTab */
+fun NavHostController.navigateHomeFromOverlay() = exitToHomeTab()
 
-/**
- * Leaves [SubscriptionSuccess] and returns to Home.
- */
-fun NavHostController.navigateHomeFromSubscriptionSuccess() {
-    exitToHomeTab()
-}
+/** @see exitToHomeTab */
+fun NavHostController.navigateHomeFromSubscriptionSuccess() = exitToHomeTab()
 
 private fun NavHostController.isAtTopLevelTabRoot(route: Any): Boolean {
     val destination = currentBackStackEntry?.destination ?: return false
@@ -81,7 +93,7 @@ private fun NavHostController.hasOverlayAboveMain(): Boolean {
     return destination.isFullscreenOverlay()
 }
 
-private fun NavDestination.isFullscreenOverlay(): Boolean =
+fun NavDestination.isFullscreenOverlay(): Boolean =
     hasRoute<SubscriptionSuccess>() ||
         hasRoute<Subscription>() ||
         hasRoute<Searching>() ||
@@ -93,4 +105,14 @@ private fun NavDestination.isFullscreenOverlay(): Boolean =
         hasRoute<EditProfile>() ||
         hasRoute<ChangePassword>() ||
         hasRoute<DeleteAccount>() ||
-        hasRoute<PrivacyPolicy>()
+        hasRoute<PrivacyPolicy>() ||
+        hasRoute<MerchantAutomation>()
+
+/** Profile settings sub-screens opened from the Profile tab (not camera/search flows). */
+fun NavDestination?.isProfileFlowOverlay(): Boolean =
+    this?.let { destination ->
+        destination.hasRoute<EditProfile>() ||
+            destination.hasRoute<ChangePassword>() ||
+            destination.hasRoute<DeleteAccount>() ||
+            destination.hasRoute<PrivacyPolicy>()
+    } == true

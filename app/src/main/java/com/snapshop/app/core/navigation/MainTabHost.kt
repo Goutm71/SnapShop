@@ -3,6 +3,7 @@ package com.snapshop.app.core.navigation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,11 +23,8 @@ import com.snapshop.app.feature.snaps.SnapsScreen
 import com.snapshop.app.feature.snaps.SnapsViewModel
 
 /**
- * Renders bottom-nav tabs outside [NavHost]'s dispose cycle.
- *
- * [NavHost] removes tab composables on every route change, which forces a full
- * recomposition flicker even when ViewModels retain data. This host keeps each
- * visited tab in composition and only toggles draw order — no teardown.
+ * Bottom-nav tabs rendered outside [NavHost]'s [androidx.compose.animation.AnimatedContent]
+ * cycle so tab switches are instant (visibility toggle only, no dispose/recreate).
  */
 @Composable
 fun MainTabHost(
@@ -41,6 +39,10 @@ fun MainTabHost(
     onNavigateToSubscriptionFromProfile: () -> Unit,
     onNavigateToEditProfile: () -> Unit,
     modifier: Modifier = Modifier,
+    /** When false (overlay open), only the selected tab is composed to avoid background image work. */
+    keepHiddenTabsAlive: Boolean = true,
+    /** When false, tab panes stay composed but are not drawn (overlay covers them). */
+    drawTabs: Boolean = true,
 ) {
     var visitedTabKeys by rememberSaveable {
         mutableStateOf(setOf(BottomNavItem.HomeTab.routeKey()))
@@ -55,9 +57,11 @@ fun MainTabHost(
     val profileViewModel = hiltViewModel<ProfileViewModel>(mainEntry)
 
     Box(modifier = modifier.fillMaxSize()) {
-        if (BottomNavItem.HomeTab.routeKey() in visitedTabKeys) {
+        val homeSelected = selectedTab is BottomNavItem.HomeTab
+        if (shouldComposeTab(homeSelected, BottomNavItem.HomeTab.routeKey(), visitedTabKeys, keepHiddenTabsAlive)) {
             MainTabPane(
-                visible = selectedTab is BottomNavItem.HomeTab,
+                isSelected = homeSelected,
+                drawTabs = drawTabs,
                 testTag = "main_tab_pane_home",
             ) {
                 HomeScreen(
@@ -68,9 +72,11 @@ fun MainTabHost(
             }
         }
 
-        if (BottomNavItem.SnapTab.routeKey() in visitedTabKeys) {
+        val snapsSelected = selectedTab is BottomNavItem.SnapTab
+        if (shouldComposeTab(snapsSelected, BottomNavItem.SnapTab.routeKey(), visitedTabKeys, keepHiddenTabsAlive)) {
             MainTabPane(
-                visible = selectedTab is BottomNavItem.SnapTab,
+                isSelected = snapsSelected,
+                drawTabs = drawTabs,
                 testTag = "main_tab_pane_snaps",
             ) {
                 SnapsScreen(
@@ -80,9 +86,11 @@ fun MainTabHost(
             }
         }
 
-        if (BottomNavItem.ProfileTab.routeKey() in visitedTabKeys) {
+        val profileSelected = selectedTab is BottomNavItem.ProfileTab
+        if (shouldComposeTab(profileSelected, BottomNavItem.ProfileTab.routeKey(), visitedTabKeys, keepHiddenTabsAlive)) {
             MainTabPane(
-                visible = selectedTab is BottomNavItem.ProfileTab,
+                isSelected = profileSelected,
+                drawTabs = drawTabs,
                 testTag = "main_tab_pane_profile",
             ) {
                 ProfileScreen(
@@ -98,22 +106,34 @@ fun MainTabHost(
     }
 }
 
+/** Selected tab always composes; other visited tabs compose only while bottom nav is visible. */
+private fun shouldComposeTab(
+    isSelected: Boolean,
+    tabKey: String,
+    visitedTabKeys: Set<String>,
+    keepHiddenTabsAlive: Boolean,
+): Boolean = isSelected || (keepHiddenTabsAlive && tabKey in visitedTabKeys)
+
 @Composable
 private fun MainTabPane(
-    visible: Boolean,
+    isSelected: Boolean,
+    drawTabs: Boolean,
     testTag: String,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
+    val drawVisible = isSelected && drawTabs
     Box(
         modifier = modifier
             .fillMaxSize()
-            .zIndex(if (visible) 1f else 0f)
+            .zIndex(if (drawVisible) 1f else 0f)
             .drawWithContent {
-                if (visible) drawContent()
+                if (drawVisible) drawContent()
             }
             .testTag(testTag),
     ) {
-        content()
+        CompositionLocalProvider(LocalMainTabVisible provides drawVisible) {
+            content()
+        }
     }
 }

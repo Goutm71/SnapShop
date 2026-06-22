@@ -6,6 +6,7 @@ data class BuyingOption(
     val buyUrl: String,
     val title: String,
     val price: String,
+    val extractedPrice: Double? = null,
     val total: String,
     val logo: String?,
     val rating: Double?,

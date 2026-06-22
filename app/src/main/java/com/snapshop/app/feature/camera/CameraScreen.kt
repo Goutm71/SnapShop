@@ -25,6 +25,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +48,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.snapshop.app.R
+import com.snapshop.app.core.navigation.navFirstFrame
 import com.snapshop.app.core.ui.insets.snapNavigationBarPadding
 import com.snapshop.app.core.ui.insets.snapStatusBarPadding
 import com.snapshop.app.core.gallery.rememberGalleryPickerManager
@@ -64,6 +68,7 @@ fun CameraScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val scope = rememberCoroutineScope()
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -108,8 +113,12 @@ fun CameraScreen(
         onAction = { action ->
             when (action) {
                 CameraUiAction.Close -> {
-                    onNavigateBackHome()
                     viewModel.releaseCamera()
+                    scope.launch {
+                        withFrameNanos { }
+                        withFrameNanos { }
+                        onNavigateBackHome()
+                    }
                 }
                 CameraUiAction.RequestPermission -> {
                     permissionLauncher.launch(android.Manifest.permission.CAMERA)
@@ -135,6 +144,8 @@ private fun CameraContent(
     Box(
         modifier = modifier
             .fillMaxSize()
+            .background(Color.Black)
+            .navFirstFrame("Camera")
             .testTag("camera_screen"),
     ) {
         when (uiState) {

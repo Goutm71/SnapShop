@@ -3,6 +3,7 @@ package com.snapshop.app.feature.profile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.snapshop.app.core.common.ApiResult
+import com.snapshop.app.core.navigation.NavTimingTracker
 import com.snapshop.app.core.util.DispatcherProvider
 import com.snapshop.app.data.repository.AuthRepository
 import com.snapshop.app.data.repository.ProfileRepository
@@ -31,8 +32,10 @@ class ProfileViewModel @Inject constructor(
     val uiEvent = _uiEvent.receiveAsFlow()
 
     init {
-        loadProfile()
+        NavTimingTracker.viewModelInit("Profile")
     }
+
+    fun refreshProfile() = loadProfile(force = true)
 
     fun onAction(action: ProfileUiAction) {
         when (action) {
@@ -62,6 +65,7 @@ class ProfileViewModel @Inject constructor(
         if (!force && current.user != null) return
 
         viewModelScope.launch(dispatchers.io) {
+            NavTimingTracker.repositoryCallStart("Profile", "getProfile")
             if (current.user == null) {
                 _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             }
@@ -74,27 +78,15 @@ class ProfileViewModel @Inject constructor(
                         }
                     }
                     is ApiResult.Error -> {
+                        NavTimingTracker.repositoryCallEnd("Profile", "getProfile", "error")
                         _uiState.update {
                             it.copy(isLoading = false, errorMessage = result.message)
                         }
                     }
                     is ApiResult.Success -> {
-                        val user = result.data
-                        val isSubscribed = user.email.contains("jane", ignoreCase = true) ||
-                            user.name.contains("Jane", ignoreCase = true)
-
+                        NavTimingTracker.repositoryCallEnd("Profile", "getProfile", "success")
                         _uiState.update {
-                            it.copy(
-                                user = user,
-                                quota = user.quota,
-                                isSubscribed = isSubscribed,
-                                subscriptionStatus = if (isSubscribed) "✦ Subscribed – Unlimited" else "Free Plan",
-                                planName = if (isSubscribed) "Yearly Plan" else "Free Plan",
-                                renewsDate = if (isSubscribed) "Renews Apr 19, 2027" else "N/A",
-                                planPrice = if (isSubscribed) "$39.99 / year" else "$0 / month",
-                                isLoading = false,
-                                errorMessage = null,
-                            )
+                            result.data.toProfileUiState(isLoading = false, errorMessage = null)
                         }
                     }
                 }

@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.snapshop.app.core.common.ApiResult
 import com.snapshop.app.core.model.Snap
 import com.snapshop.app.core.util.DispatcherProvider
+import com.snapshop.app.core.wear.WearSearchHistoryPublisher
+import com.snapshop.app.data.repository.AuthRepository
 import com.snapshop.app.data.repository.HistoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -13,6 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import com.snapshop.app.core.common.sendUiEvent
 import javax.inject.Inject
@@ -20,6 +23,8 @@ import javax.inject.Inject
 @HiltViewModel
 class SnapsViewModel @Inject constructor(
     private val historyRepository: HistoryRepository,
+    private val authRepository: AuthRepository,
+    private val wearSearchHistoryPublisher: WearSearchHistoryPublisher,
     private val dispatchers: DispatcherProvider,
 ) : ViewModel() {
 
@@ -30,10 +35,6 @@ class SnapsViewModel @Inject constructor(
 
     private val _uiEvent = Channel<SnapsUiEvent>(Channel.BUFFERED)
     val uiEvent = _uiEvent.receiveAsFlow()
-
-    init {
-        loadHistory()
-    }
 
     fun onAction(action: SnapsUiAction) {
         when (action) {
@@ -82,6 +83,7 @@ class SnapsViewModel @Inject constructor(
                                 errorMessage = null
                             )
                         }
+                        syncWearHistory(result.data)
                     }
                     is ApiResult.Error -> {
                         _uiState.update {
@@ -95,5 +97,12 @@ class SnapsViewModel @Inject constructor(
 
         private fun sendEvent(event: SnapsUiEvent) {
         _uiEvent.sendUiEvent(event)
+    }
+
+    private fun syncWearHistory(snaps: List<Snap>) {
+        viewModelScope.launch(dispatchers.io) {
+            val isAuthenticated = authRepository.isAuthenticated.first()
+            wearSearchHistoryPublisher.publish(snaps, isAuthenticated)
+        }
     }
 }

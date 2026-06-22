@@ -7,11 +7,12 @@ import com.snapshop.app.data.remote.dto.AuthRequestDto
 import com.snapshop.app.data.remote.dto.SignInDataDto
 import com.snapshop.app.data.remote.dto.ForgotPasswordResponseDto
 import com.snapshop.app.data.remote.dto.HistoryResponseDto
+import com.snapshop.app.data.remote.dto.SearchHistoryApiResponse
 import com.snapshop.app.data.remote.dto.ProductsResponseDto
 import com.snapshop.app.data.remote.dto.RegisterRequestDto
 import com.snapshop.app.data.remote.dto.RegisterResponseDto
 import com.snapshop.app.data.remote.dto.ResetPasswordRequestDto
-import com.snapshop.app.data.remote.dto.SubscriptionPlansResponseDto
+import com.snapshop.app.data.remote.dto.SubscriptionSettingsDataDto
 import com.snapshop.app.data.remote.dto.UserDto
 import com.snapshop.app.data.remote.dto.VerifyOtpRequestDto
 import com.snapshop.app.data.remote.dto.VerifyOtpDataDto
@@ -75,10 +76,10 @@ class MockApiService @Inject constructor(
 
     suspend fun visualSearch(): ProductsResponseDto = mockDataProvider.visualSearchResponse()
 
-    suspend fun getHistory(): HistoryResponseDto = mockDataProvider.historyResponse()
+    suspend fun getSearchHistory(): SearchHistoryApiResponse = mockDataProvider.searchHistoryResponse()
 
-    suspend fun getSubscriptionPlans(): SubscriptionPlansResponseDto =
-        mockDataProvider.subscriptionPlansResponse()
+    suspend fun getSubscriptionSettings(): ApiResponseDto<SubscriptionSettingsDataDto> =
+        mockDataProvider.subscriptionSettingsResponse()
 
     suspend fun verifyPassword(userId: String?, password: String) {
         val profile = mockDataProvider.profileResponse(userId)

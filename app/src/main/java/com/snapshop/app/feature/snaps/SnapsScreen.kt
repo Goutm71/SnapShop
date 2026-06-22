@@ -27,8 +27,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,7 +43,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.snapshop.app.core.navigation.LocalMainTabVisible
 import com.snapshop.app.core.ui.components.SnapAsyncImage
+import com.snapshop.app.core.ui.components.SnapImageDisplaySize
 import com.snapshop.app.core.model.Snap
 import com.snapshop.app.core.ui.components.ErrorMessage
 import com.snapshop.app.core.ui.components.LoadingIndicator
@@ -57,7 +59,8 @@ import com.snapshop.app.core.ui.theme.SnapPrimaryButton
 import com.snapshop.app.core.ui.theme.SnapTextPlaceholder
 import com.snapshop.app.core.ui.theme.SnapTextPrimary
 import com.snapshop.app.core.ui.theme.SnapTextSecondary
-import com.snapshop.app.core.ui.theme.SnapSpacing
+import com.snapshop.app.core.ui.layout.SnapContentContainer
+import com.snapshop.app.core.ui.layout.rememberSnapGridColumnCount
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -67,8 +70,15 @@ fun SnapsScreen(
     onNavigateToSnapDetails: (String) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val tabVisible = LocalMainTabVisible.current
 
     val onAction = remember(viewModel) { viewModel::onAction }
+
+    LaunchedEffect(tabVisible) {
+        if (tabVisible) {
+            viewModel.loadHistory()
+        }
+    }
 
     LaunchedEffect(viewModel) {
         viewModel.uiEvent.collect { event ->
@@ -78,12 +88,15 @@ fun SnapsScreen(
         }
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Color.Transparent)
-            .testTag("snaps_screen")
-    ) {
+    val gridColumnCount = rememberSnapGridColumnCount()
+
+    SnapContentContainer(modifier = modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Transparent)
+                .testTag("snaps_screen")
+        ) {
         HeaderSection(totalCount = uiState.snaps.size)
 
         SearchSection(
@@ -100,7 +113,7 @@ fun SnapsScreen(
 
             else -> {
                 LazyVerticalStaggeredGrid(
-                    columns = StaggeredGridCells.Fixed(2),
+                    columns = StaggeredGridCells.Fixed(gridColumnCount),
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
                         start = 16.dp,
@@ -122,6 +135,7 @@ fun SnapsScreen(
                     }
                 }
             }
+        }
         }
     }
 }
@@ -235,6 +249,7 @@ private fun SnapProductCard(
         SnapAsyncImage(
             model = snap.imageUrl,
             contentDescription = null,
+            displaySize = SnapImageDisplaySize.Thumbnail,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(175.dp)
@@ -264,35 +279,45 @@ private fun SnapProductCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val displayPrice = if (snap.price.startsWith("$")) snap.price else "$${snap.price}"
-            Text(
-                text = displayPrice,
-                style = TextStyle(
-                    fontFamily = Fraunces,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 20.sp,
-                    color = SnapTextPrimary
-                )
-            )
-
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = Color.Transparent,
-                border = BorderStroke(1.dp, SnapBorder)
-            ) {
+            if (snap.price.isNotBlank()) {
+                val displayPrice = if (snap.price.startsWith("$") || snap.price.startsWith("₹")) {
+                    snap.price
+                } else {
+                    "$${snap.price}"
+                }
                 Text(
-                    text = snap.brand,
-                    modifier = Modifier.padding(
-                        horizontal = 12.dp,
-                        vertical = 6.dp
-                    ),
+                    text = displayPrice,
                     style = TextStyle(
-                        fontFamily = Inter,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 12.sp,
-                        color = SnapTextSecondary
+                        fontFamily = Fraunces,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 20.sp,
+                        color = SnapTextPrimary
                     )
                 )
+            } else {
+                Spacer(modifier = Modifier.weight(1f))
+            }
+
+            if (snap.brand.isNotBlank()) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.dp, SnapBorder)
+                ) {
+                    Text(
+                        text = snap.brand,
+                        modifier = Modifier.padding(
+                            horizontal = 12.dp,
+                            vertical = 6.dp
+                        ),
+                        style = TextStyle(
+                            fontFamily = Inter,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 12.sp,
+                            color = SnapTextSecondary
+                        )
+                    )
+                }
             }
         }
     }

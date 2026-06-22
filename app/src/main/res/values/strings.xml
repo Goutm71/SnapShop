@@ -135,6 +135,7 @@
     <string name="searching_step_finding_matches">Finding Matches</string>
     <string name="searching_step_comparing_prices">Comparing Prices</string>
     <string name="searching_step_preparing_result">Preparing Result</string>
+    <string name="searching_step_almost_there">Almost there…</string>
 
     <string name="search_result_close_content_description">Close search result</string>
     <string name="search_result_image_content_description">Product image</string>
@@ -151,4 +152,20 @@
     <string name="search_result_order_dialog_cancel">Cancel</string>
     <string name="search_result_vendor_unavailable">Vendor unavailable</string>
     <string name="search_result_retry">Try Again</string>
+
+    <string name="merchant_automation_back">Back</string>
+    <string name="merchant_automation_continue_purchase">Continue Purchase</string>
+    <string name="merchant_automation_fallback_message">We could not complete checkout automatically. You can continue your purchase on this page.</string>
+    <string name="merchant_automation_loading_page">Loading product page…</string>
+    <string name="merchant_automation_page_loaded">Product page loaded</string>
+    <string name="merchant_automation_adding_to_cart">Finding purchase option…</string>
+    <string name="merchant_automation_added_to_cart">Item added successfully</string>
+    <string name="merchant_automation_add_to_cart_failed">Could not add item automatically</string>
+    <string name="merchant_automation_preparing_checkout">Preparing checkout…</string>
+    <string name="merchant_automation_opening_cart">Opening cart…</string>
+    <string name="merchant_automation_cart_opened">Cart loaded</string>
+    <string name="merchant_automation_opening_checkout">Opening checkout…</string>
+    <string name="merchant_automation_checkout_opened">Checkout ready</string>
+    <string name="merchant_automation_failed">We could not complete this step automatically</string>
+    <string name="merchant_automation_complete">Ready to complete your purchase</string>
 </resources>

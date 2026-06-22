@@ -16,10 +16,8 @@ sealed interface SearchingUiState {
     data class Processing(
         val imageUri: Uri?,
         val progress: Int,
-        val totalSteps: Int = TOTAL_STEPS,
+        val totalSteps: Int,
         val currentStep: String,
-        val searchCountUsed: Int = 0,
-        val searchCountTotal: Int = 10,
     ) : SearchingUiState
 
     data class Success(

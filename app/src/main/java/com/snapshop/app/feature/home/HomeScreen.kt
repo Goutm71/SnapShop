@@ -54,7 +54,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.snapshop.app.R
 import com.snapshop.app.core.model.User
 import com.snapshop.app.core.model.UserQuota
+import com.snapshop.app.core.navigation.navFirstFrame
 import com.snapshop.app.core.ui.insets.snapStatusBarPadding
+import com.snapshop.app.core.ui.theme.snapAppBackground
 import com.snapshop.app.core.ui.components.ErrorMessage
 import com.snapshop.app.core.ui.components.LoadingIndicator
 import com.snapshop.app.core.ui.theme.AppTheme
@@ -74,6 +76,7 @@ import com.snapshop.app.core.ui.theme.SnapOnPrimaryButton
 import com.snapshop.app.core.ui.theme.SnapPrimaryButton
 import com.snapshop.app.core.ui.theme.SnapQuotaTextStyle
 import com.snapshop.app.core.ui.theme.SnapShapeButton
+import com.snapshop.app.core.ui.layout.SnapContentContainer
 import com.snapshop.app.core.ui.theme.SnapSpacing
 import com.snapshop.app.core.ui.theme.SnapSplashGradientEnd
 import com.snapshop.app.core.ui.theme.SnapSplashGradientStart
@@ -115,6 +118,8 @@ private fun HomeContent(
     Box(
         modifier = modifier
             .fillMaxSize()
+            .snapAppBackground()
+            .navFirstFrame("Home")
             .testTag("home_screen"),
     ) {
    /*     HomeBackgroundGlow(
@@ -138,12 +143,13 @@ private fun HomeContent(
             )
             is HomeUiState.Success -> {
                 val scrollState = rememberScrollState()
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .snapStatusBarPadding()
-                        .verticalScroll(scrollState),
-                ) {
+                SnapContentContainer {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .snapStatusBarPadding()
+                            .verticalScroll(scrollState),
+                    ) {
                     HomeHeader(
                         quota = uiState.user.quota,
                         modifier = Modifier
@@ -155,7 +161,7 @@ private fun HomeContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(SnapSpacing.homeHeroHeight)
-                            .padding(horizontal = 20.dp, vertical =35.dp),
+                            .padding(vertical = 35.dp),
                     )
 
                     HomeMarketingSection(
@@ -174,6 +180,7 @@ private fun HomeContent(
                     )
 
                     Spacer(modifier = Modifier.height(SnapSpacing.xxxl))
+                    }
                 }
             }
         }
@@ -305,17 +312,16 @@ private fun HomeHeroSection(
         Box(
             modifier = Modifier
                 .align(Alignment.Center)
-                .fillMaxWidth()
+                .width(SnapSpacing.homeHeroClusterWidth)
                 .height(SnapSpacing.homeHeroHeight),
         ) {
             HomeHeroCard(
                 imageRes = R.drawable.home_hero_armchair,
                 modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .offset(x = 44.dp, y = 16.dp)
+                    .align(Alignment.BottomStart)
+                    .offset(x = 4.dp, y = (-6).dp)
                     .rotate(-7.33f)
-                    .size(width = 137.dp, height = 207.dp)
-               ,
+                    .size(width = 137.dp, height = 207.dp),
                 testTag = "home_hero_armchair",
             )
 
@@ -323,10 +329,9 @@ private fun HomeHeroSection(
                 imageRes = R.drawable.home_hero_sneaker,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .offset(y = 8.dp)
+                    .offset(x = (-18).dp, y = 10.dp)
                     .rotate(11.91f)
-                    .size(width = 96.dp, height = 131.dp)
-                   ,
+                    .size(width = 96.dp, height = 131.dp),
                 testTag = "home_hero_sneaker",
             )
 
@@ -334,10 +339,9 @@ private fun HomeHeroSection(
                 imageRes = R.drawable.home_hero_necklace,
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .offset(x = (-46).dp, y = 24.dp)
+                    .offset(x = 2.dp, y = 36.dp)
                     .rotate(11.95f)
-                    .size(width = 119.dp, height = 180.dp)
-                   ,
+                    .size(width = 119.dp, height = 180.dp),
                 testTag = "home_hero_necklace",
             )
 
@@ -345,8 +349,8 @@ private fun HomeHeroSection(
                 iconRes = R.drawable.ic_home_shop,
                 label = stringResource(R.string.home_label_shop),
                 modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .offset(x = (-18).dp, y = -57.dp)
+                    .align(Alignment.TopCenter)
+                    .offset(x = 52.dp, y = 4.dp)
                     .testTag("home_label_shop"),
             )
 
@@ -355,7 +359,7 @@ private fun HomeHeroSection(
                 label = stringResource(R.string.home_label_save_money),
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .offset(x = 8.dp, y = (-8).dp)
+                    .offset(x = (-4).dp, y = (-12).dp)
                     .testTag("home_label_save_money"),
             )
         }

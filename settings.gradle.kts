@@ -21,3 +21,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "SnapShop"
 include(":app")
+include(":wear-shared")
+include(":wear")

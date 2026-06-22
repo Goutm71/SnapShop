@@ -3,6 +3,8 @@ package com.snapshop.app.di
 import com.snapshop.app.BuildConfig
 import com.snapshop.app.core.analytics.DefaultSearchResultAnalyticsTracker
 import com.snapshop.app.core.analytics.SearchResultAnalyticsTracker
+import com.snapshop.app.core.merchant.DefaultMerchantAutomationLogger
+import com.snapshop.app.core.merchant.MerchantAutomationLogger
 import com.snapshop.app.core.network.NetworkClient
 import com.snapshop.app.core.util.DefaultDispatcherProvider
 import com.snapshop.app.core.util.DispatcherProvider
@@ -62,6 +64,12 @@ object AppModule {
     fun provideSearchResultAnalyticsTracker(
         tracker: DefaultSearchResultAnalyticsTracker,
     ): SearchResultAnalyticsTracker = tracker
+
+    @Provides
+    @Singleton
+    fun provideMerchantAutomationLogger(
+        logger: DefaultMerchantAutomationLogger,
+    ): MerchantAutomationLogger = logger
 
     @Provides
     @Singleton

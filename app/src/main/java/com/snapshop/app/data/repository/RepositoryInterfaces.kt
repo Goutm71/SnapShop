@@ -37,6 +37,9 @@ interface AuthRepository {
 }
 
 interface ProfileRepository {
+    /** Last successfully loaded profile, shared across Profile / Edit Profile. */
+    fun cachedProfile(): User?
+
     fun getProfile(): Flow<ApiResult<User>>
     suspend fun updateProfile(name: String, email: String, mobileNumber: String): ApiResult<User>
     suspend fun updateProfileImage(imageUri: Uri): ApiResult<User>
