@@ -1,5 +1,8 @@
 package com.snapshop.app.feature.search.processing
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -100,6 +103,31 @@ fun SearchingScreen(
     viewModel: SearchingViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var searchStarted by remember { mutableStateOf(false) }
+
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) {
+        if (!searchStarted) {
+            searchStarted = true
+            viewModel.onAction(SearchingUiAction.Start)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (searchStarted) return@LaunchedEffect
+        if (viewModel.hasLocationPermission()) {
+            searchStarted = true
+            viewModel.onAction(SearchingUiAction.Start)
+        } else {
+            locationPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                ),
+            )
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->

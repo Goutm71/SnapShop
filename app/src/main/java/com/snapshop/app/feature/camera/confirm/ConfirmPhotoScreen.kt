@@ -51,9 +51,7 @@ import com.snapshop.app.R
 import com.snapshop.app.core.util.decodeUriToImageBitmap
 import com.snapshop.app.core.ui.insets.snapNavigationBarPadding
 import com.snapshop.app.core.ui.insets.snapStatusBarPadding
-import com.snapshop.app.core.model.SearchScope
 import com.snapshop.app.core.ui.components.AppButton
-import com.snapshop.app.core.ui.components.AppSegmentedControl
 import com.snapshop.app.core.ui.theme.AppTheme
 import com.snapshop.app.core.ui.theme.Brand700
 import com.snapshop.app.core.ui.theme.BrandSecondary400
@@ -64,7 +62,6 @@ import com.snapshop.app.core.ui.theme.ConfirmQuotaText
 import com.snapshop.app.core.ui.theme.GrayModern600
 import com.snapshop.app.core.ui.theme.GrayModern950
 import com.snapshop.app.core.ui.theme.GrayNeutral900
-import com.snapshop.app.core.ui.theme.SnapConfirmScopeLabelStyle
 import com.snapshop.app.core.ui.theme.SnapConfirmTitleStyle
 import com.snapshop.app.core.ui.theme.SnapQuotaBadgeStyle
 import com.snapshop.app.core.ui.theme.SnapSpacing
@@ -76,7 +73,7 @@ import com.snapshop.app.core.ui.theme.SnapSplashGradientStart
 fun ConfirmPhotoScreen(
     onNavigateBackToCamera: () -> Unit,
     onNavigateRetakeToCamera: () -> Unit,
-    onNavigateToSearching: (String, SearchScope) -> Unit,
+    onNavigateToSearching: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ConfirmPhotoViewModel = hiltViewModel(),
 ) {
@@ -88,7 +85,7 @@ fun ConfirmPhotoScreen(
                 ConfirmPhotoUiEvent.NavigateBackToCamera -> onNavigateBackToCamera()
                 ConfirmPhotoUiEvent.NavigateRetakeToCamera -> onNavigateRetakeToCamera()
                 is ConfirmPhotoUiEvent.NavigateToSearching ->
-                    onNavigateToSearching(event.imageUri, event.searchScope)
+                    onNavigateToSearching(event.imageUri)
             }
         }
     }
@@ -157,11 +154,6 @@ private fun ConfirmPhotoContent(
                     .fillMaxWidth()
                     .height(SnapSpacing.confirmImageHeight)
                     .testTag("confirm_photo_image_preview"),
-            )
-
-            SearchScopeSection(
-                selectedScope = uiState.selectedScope,
-                onScopeSelected = { onAction(ConfirmPhotoUiAction.ScopeSelected(it)) },
             )
 
             Column(
@@ -329,46 +321,6 @@ private fun CapturedImagePreview(
     }
 }
 
-@Composable
-private fun SearchScopeSection(
-    selectedScope: SearchScope,
-    onScopeSelected: (SearchScope) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(
-                horizontal = SnapSpacing.confirmScopeSectionHorizontalPadding,
-                vertical = SnapSpacing.confirmScopeSectionVerticalPadding,
-            )
-            .testTag("confirm_photo_search_scope_section"),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(SnapSpacing.confirmScopeSectionGap),
-    ) {
-        Text(
-            text = stringResource(R.string.confirm_photo_where_to_search),
-            style = SnapConfirmScopeLabelStyle,
-            color = GrayModern600,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.testTag("confirm_photo_scope_label"),
-        )
-
-        val scopeLabels = mapOf(
-            SearchScope.LOCAL to stringResource(R.string.confirm_photo_scope_local),
-            SearchScope.WORLDWIDE to stringResource(R.string.confirm_photo_scope_worldwide),
-        )
-
-        AppSegmentedControl(
-            options = SearchScope.entries,
-            selectedOption = selectedScope,
-            onOptionSelected = onScopeSelected,
-            optionLabel = { scope -> scopeLabels[scope] ?: scope.name },
-            modifier = Modifier.testTag("confirm_photo_scope_selector"),
-        )
-    }
-}
-
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 private fun ConfirmPhotoPreview() {
@@ -376,7 +328,6 @@ private fun ConfirmPhotoPreview() {
         ConfirmPhotoContent(
             uiState = ConfirmPhotoUiState(
                 imageUri = null,
-                selectedScope = SearchScope.WORLDWIDE,
                 quotaUsed = 6,
                 quotaTotal = 10,
             ),
@@ -385,18 +336,3 @@ private fun ConfirmPhotoPreview() {
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-private fun ConfirmPhotoLocalScopePreview() {
-    AppTheme(darkTheme = true) {
-        ConfirmPhotoContent(
-            uiState = ConfirmPhotoUiState(
-                imageUri = null,
-                selectedScope = SearchScope.LOCAL,
-                quotaUsed = 6,
-                quotaTotal = 10,
-            ),
-            onAction = {},
-        )
-    }
-}

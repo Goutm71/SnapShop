@@ -13,20 +13,19 @@ import com.snapshop.app.core.model.User
 import kotlinx.coroutines.flow.Flow
 
 interface AuthRepository {
-    suspend fun login(email: String, password: String): ApiResult<Pair<String, User>>
+    suspend fun login(username: String, password: String): ApiResult<Pair<String, User>>
     suspend fun register(
         fullName: String,
-        email: String,
-        mobileNumber: String,
+        username: String,
         password: String,
     ): ApiResult<RegistrationResult>
-    suspend fun forgotPassword(email: String): ApiResult<ResetSession>
+    suspend fun forgotPassword(username: String): ApiResult<ResetSession>
     suspend fun verifyOtp(
         email: String,
         mobileNumber: String,
         otp: String,
     ): ApiResult<VerifiedResetSession>
-    suspend fun resendOtp(email: String): ApiResult<Unit>
+    suspend fun resendOtp(username: String): ApiResult<Unit>
     suspend fun resetPassword(
         username: String,
         password: String,
@@ -39,6 +38,9 @@ interface AuthRepository {
 interface ProfileRepository {
     /** Last successfully loaded profile, shared across Profile / Edit Profile. */
     fun cachedProfile(): User?
+
+    /** Updates the in-memory profile cache (e.g. after a local subscription purchase). */
+    fun cacheProfile(user: User)
 
     fun getProfile(): Flow<ApiResult<User>>
     suspend fun updateProfile(name: String, email: String, mobileNumber: String): ApiResult<User>

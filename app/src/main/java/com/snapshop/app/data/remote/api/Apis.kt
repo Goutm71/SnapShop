@@ -3,7 +3,6 @@ package com.snapshop.app.data.remote.api
 import com.snapshop.app.data.remote.dto.ApiResponseDto
 import com.snapshop.app.data.remote.dto.AuthRequestDto
 import com.snapshop.app.data.remote.dto.ForgotPasswordRequestDto
-import com.snapshop.app.data.remote.dto.ForgotPasswordResponseDto
 import com.snapshop.app.data.remote.dto.ProductSearchDataDto
 import com.snapshop.app.data.remote.dto.ResendOtpRequestDto
 import com.snapshop.app.data.remote.dto.ResetPasswordRequestDto
@@ -13,7 +12,7 @@ import com.snapshop.app.data.remote.dto.VerifyOtpDataDto
 import com.snapshop.app.data.remote.dto.RegisterRequestDto
 import com.snapshop.app.data.remote.dto.SearchHistoryApiResponse
 import com.snapshop.app.data.remote.dto.ProductsResponseDto
-import com.snapshop.app.data.remote.dto.SubscriptionSettingsDataDto
+import com.snapshop.app.data.remote.dto.SubscriptionPlanDto
 import com.snapshop.app.data.remote.dto.CustomerDetailsDto
 import com.snapshop.app.data.remote.dto.PageDetailDto
 import com.snapshop.app.data.remote.dto.UpdateProfileRequestDto
@@ -36,7 +35,7 @@ interface AuthApi {
     suspend fun register(@Body request: RegisterRequestDto): ApiResponseDto<Map<String, Any>?>
 
     @POST("auth/forgot-password")
-    suspend fun forgotPassword(@Body request: ForgotPasswordRequestDto): ForgotPasswordResponseDto
+    suspend fun forgotPassword(@Body request: ForgotPasswordRequestDto): ApiResponseDto<Map<String, Any>?>
 
     @POST("auth/customer/verify-otp")
     suspend fun verifyOtp(@Body request: VerifyOtpRequestDto): ApiResponseDto<VerifyOtpDataDto>
@@ -45,7 +44,7 @@ interface AuthApi {
     suspend fun resendOtp(@Body request: ResendOtpRequestDto): ApiResponseDto<Unit?>
 
     @POST("auth/reset-password")
-    suspend fun resetPassword(@Body request: ResetPasswordRequestDto)
+    suspend fun resetPassword(@Body request: ResetPasswordRequestDto): ApiResponseDto<Map<String, Any>?>
 }
 
 interface ProfileApi {
@@ -88,7 +87,7 @@ interface HistoryApi {
 
 interface SubscriptionApi {
     @GET("settings/subscription")
-    suspend fun getSubscriptionSettings(): ApiResponseDto<SubscriptionSettingsDataDto>
+    suspend fun getSubscriptionSettings(): ApiResponseDto<List<SubscriptionPlanDto>>
 }
 
 interface PageApi {

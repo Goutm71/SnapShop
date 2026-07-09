@@ -3,6 +3,7 @@ package com.snapshop.app.data.repository
 import com.snapshop.app.core.common.ApiResult
 import com.snapshop.app.core.common.AppConstants
 import com.snapshop.app.core.common.HttpErrorParser
+import com.snapshop.app.core.network.UnauthorizedSessionHandler
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -17,8 +18,10 @@ abstract class BaseRepository {
         try {
             ApiResult.Success(block())
         } catch (e: Exception) {
+            val message = HttpErrorParser.messageFrom(e, DEFAULT_ERROR_MESSAGE)
+            UnauthorizedSessionHandler.handleIfNeeded(e)
             ApiResult.Error(
-                message = HttpErrorParser.messageFrom(e, DEFAULT_ERROR_MESSAGE),
+                message = message,
                 cause = e,
             )
         }

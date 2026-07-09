@@ -9,6 +9,7 @@ import com.snapshop.app.core.wear.WearSearchHistoryPublisher
 import com.snapshop.app.data.repository.AuthRepository
 import com.snapshop.app.data.repository.HistoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +33,7 @@ class SnapsViewModel @Inject constructor(
     val uiState: StateFlow<SnapsUiState> = _uiState.asStateFlow()
 
     private var allSnaps = emptyList<Snap>()
+    private var historyJob: Job? = null
 
     private val _uiEvent = Channel<SnapsUiEvent>(Channel.BUFFERED)
     val uiEvent = _uiEvent.receiveAsFlow()
@@ -66,21 +68,23 @@ class SnapsViewModel @Inject constructor(
     fun loadHistory(force: Boolean = false) {
         if (!force && allSnaps.isNotEmpty()) return
 
-        viewModelScope.launch(dispatchers.io) {
+        historyJob?.cancel()
+        historyJob = viewModelScope.launch(dispatchers.io) {
             historyRepository.getHistory().collect { result ->
                 when (result) {
                     is ApiResult.Loading -> {
-                        if (allSnaps.isEmpty()) {
+                        if (force || allSnaps.isEmpty()) {
                             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
                         }
                     }
                     is ApiResult.Success -> {
                         allSnaps = result.data
+                        val query = _uiState.value.searchQuery
                         _uiState.update {
                             it.copy(
-                                snaps = result.data,
+                                snaps = filterSnaps(result.data, query),
                                 isLoading = false,
-                                errorMessage = null
+                                errorMessage = null,
                             )
                         }
                         syncWearHistory(result.data)

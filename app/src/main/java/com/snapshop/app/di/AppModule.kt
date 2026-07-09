@@ -3,6 +3,10 @@ package com.snapshop.app.di
 import com.snapshop.app.BuildConfig
 import com.snapshop.app.core.analytics.DefaultSearchResultAnalyticsTracker
 import com.snapshop.app.core.analytics.SearchResultAnalyticsTracker
+import com.snapshop.app.core.location.DefaultLocationPermissionManager
+import com.snapshop.app.core.location.DefaultLocationProvider
+import com.snapshop.app.core.location.LocationPermissionManager
+import com.snapshop.app.core.location.LocationProvider
 import com.snapshop.app.core.merchant.DefaultMerchantAutomationLogger
 import com.snapshop.app.core.merchant.MerchantAutomationLogger
 import com.snapshop.app.core.network.NetworkClient
@@ -70,6 +74,18 @@ object AppModule {
     fun provideMerchantAutomationLogger(
         logger: DefaultMerchantAutomationLogger,
     ): MerchantAutomationLogger = logger
+
+    @Provides
+    @Singleton
+    fun provideLocationProvider(
+        provider: DefaultLocationProvider,
+    ): LocationProvider = provider
+
+    @Provides
+    @Singleton
+    fun provideLocationPermissionManager(
+        manager: DefaultLocationPermissionManager,
+    ): LocationPermissionManager = manager
 
     @Provides
     @Singleton

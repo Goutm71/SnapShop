@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.snapshop.app.R
 import com.snapshop.app.core.common.ApiResult
+import com.snapshop.app.core.common.ContactInputHelper
 import com.snapshop.app.core.util.DispatcherProvider
 import com.snapshop.app.data.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -70,14 +71,17 @@ class ForgotPasswordViewModel @Inject constructor(
                 it.copy(isLoading = true, errorMessage = null, successMessage = null)
             }
 
-            when (val result = authRepository.forgotPassword(state.email.trim())) {
+            when (
+                val result = authRepository.forgotPassword(
+                    ContactInputHelper.formatRegistrationUsernameForApi(state.email.trim()),
+                )
+            ) {
                 is ApiResult.Success -> {
                     _uiState.update { it.copy(isLoading = false) }
-                    val contact = result.data.email.trim()
                     sendEvent(
                         ForgotPasswordUiEvent.NavigateToOtpVerification(
-                            email = contact.takeIf { it.contains("@") }.orEmpty(),
-                            mobileNumber = contact.takeIf { !it.contains("@") }.orEmpty(),
+                            email = result.data.email,
+                            mobileNumber = result.data.mobileNumber,
                             sessionId = result.data.sessionId,
                         ),
                     )

@@ -11,7 +11,6 @@ import com.snapshop.app.data.remote.dto.SearchHistoryApiResponse
 import com.snapshop.app.data.remote.dto.SearchHistoryDto
 import com.snapshop.app.data.remote.dto.ProductDto
 import com.snapshop.app.data.remote.dto.ProductsResponseDto
-import com.snapshop.app.data.remote.dto.ForgotPasswordResponseDto
 import com.snapshop.app.data.remote.dto.RegisterRequestDto
 import com.snapshop.app.data.remote.dto.RegisterResponseDto
 import com.snapshop.app.data.remote.dto.ResetPasswordRequestDto
@@ -19,7 +18,6 @@ import com.snapshop.app.data.remote.dto.VerifyOtpRequestDto
 import com.snapshop.app.data.remote.dto.VerifyOtpDataDto
 import com.snapshop.app.data.remote.dto.SnapDto
 import com.snapshop.app.data.remote.dto.SubscriptionPlanDto
-import com.snapshop.app.data.remote.dto.SubscriptionSettingsDataDto
 import com.snapshop.app.data.remote.dto.UserDto
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -33,13 +31,17 @@ class MockDataProvider @Inject constructor() {
     private val usersState = demoUsers.toMutableList()
 
     fun authLoginResponse(request: AuthRequestDto): ApiResponseDto<SignInDataDto> {
-        val user = usersState.find { it.email.equals(request.email, ignoreCase = true) }
-            ?: UserDto(
-                id = "user_${request.email.hashCode()}",
-                name = request.email.substringBefore("@").replaceFirstChar { it.uppercase() },
-                email = request.email,
-                avatarUrl = "https://picsum.photos/seed/${request.email}/200/200",
-            )
+        val username = request.username
+        val user = usersState.find {
+            it.email.equals(username, ignoreCase = true) ||
+                it.mobileNumber?.filter { char -> char.isDigit() } == username.filter { char -> char.isDigit() }
+        } ?: UserDto(
+            id = "user_${username.hashCode()}",
+            name = username.substringBefore("@").replaceFirstChar { it.uppercase() },
+            email = if (username.contains('@')) username else "$username@snapshop.app",
+            mobileNumber = if (username.contains('@')) null else username,
+            avatarUrl = "https://picsum.photos/seed/$username/200/200",
+        )
 
         return ApiResponseDto(
             statusCode = 200,
@@ -56,31 +58,36 @@ class MockDataProvider @Inject constructor() {
 
     fun register(request: RegisterRequestDto): RegisterResponseDto {
         val fullName = request.fullName.trim()
-        val email = request.email.trim()
+        val username = request.username.trim()
 
         if (fullName.isBlank()) {
             throw IllegalArgumentException(REGISTER_FULL_NAME_REQUIRED)
         }
-        if (email.isBlank() || !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+
+        val hasValidEmail = username.isNotBlank() &&
+            android.util.Patterns.EMAIL_ADDRESS.matcher(username).matches()
+        val hasValidMobile = username.isNotBlank() && isValidMobileNumber(username)
+
+        if (!hasValidEmail && !hasValidMobile) {
             throw IllegalArgumentException(REGISTER_EMAIL_INVALID)
         }
-        if (request.mobileNumber.isBlank()) {
-            throw IllegalArgumentException("Mobile number is required")
-        }
-        if (emailExists(email)) {
+        if (hasValidEmail && emailExists(username)) {
             throw IllegalArgumentException(REGISTER_EMAIL_EXISTS)
         }
 
         val sessionId = "otp_session_${System.currentTimeMillis()}"
         val otpCode = generateOtpCode()
-        val userId = "user_${email.hashCode()}"
+        val contactKey = if (hasValidEmail) username.lowercase() else username
+        val userId = "user_${contactKey.hashCode()}"
 
-        registeredEmails.add(email.lowercase())
-        pendingRegistrations[email.lowercase()] = PendingRegistration(
+        if (hasValidEmail) {
+            registeredEmails.add(username.lowercase())
+        }
+        pendingRegistrations[contactKey] = PendingRegistration(
             userId = userId,
             fullName = fullName,
-            email = email,
-            mobileNumber = request.mobileNumber.trim(),
+            email = if (hasValidEmail) username else "",
+            mobileNumber = if (hasValidMobile) username else "",
             password = request.password,
             sessionId = sessionId,
             otpCode = otpCode,
@@ -88,11 +95,17 @@ class MockDataProvider @Inject constructor() {
         )
 
         return RegisterResponseDto(
-            email = email,
+            email = username,
             sessionId = sessionId,
             isVerified = false,
             expiresAt = System.currentTimeMillis() + OTP_EXPIRY_MS,
         )
+    }
+
+    private fun isValidMobileNumber(phone: String): Boolean {
+        val cleaned = phone.replace(" ", "").replace("-", "")
+        val digitsOnly = if (cleaned.startsWith("+")) cleaned.substring(1) else cleaned
+        return digitsOnly.isNotEmpty() && digitsOnly.all { it.isDigit() } && digitsOnly.length in 7..15
     }
 
     fun emailExists(email: String): Boolean =
@@ -180,20 +193,17 @@ class MockDataProvider @Inject constructor() {
     @Deprecated("Use searchHistoryResponse")
     fun historyResponse(): HistoryResponseDto = HistoryResponseDto(history = historyItems)
 
-    fun subscriptionSettingsResponse(): ApiResponseDto<SubscriptionSettingsDataDto> =
+    fun subscriptionSettingsResponse(): ApiResponseDto<List<SubscriptionPlanDto>> =
         ApiResponseDto(
             statusCode = 200,
             message = "Subscription settings fetched successfully.",
-            data = SubscriptionSettingsDataDto(
-                plans = subscriptionPlans,
-                freeSearchLimit = AppConstants.FREE_SEARCH_LIMIT,
-            ),
+            data = subscriptionPlans,
         )
 
-    fun isValidLogin(email: String, password: String): Boolean {
-        if (email.isBlank() || password.isBlank()) return false
+    fun isValidLogin(username: String, password: String): Boolean {
+        if (username.isBlank() || password.isBlank()) return false
         return demoCredentials.any {
-            it.first.equals(email, ignoreCase = true) && it.second == password
+            it.first.equals(username, ignoreCase = true) && it.second == password
         }
     }
 
@@ -203,16 +213,16 @@ class MockDataProvider @Inject constructor() {
         return digitsOnly.isNotEmpty() && digitsOnly.all { it.isDigit() } && digitsOnly.length in 7..15
     }
 
-    fun forgotPassword(email: String): ForgotPasswordResponseDto {
-        val normalizedEmail = email.trim()
-        val isEmail = android.util.Patterns.EMAIL_ADDRESS.matcher(normalizedEmail).matches()
-        val isMobile = isValidMobile(normalizedEmail)
+    fun forgotPassword(username: String): ApiResponseDto<Map<String, Any>?> {
+        val normalizedContact = username.trim()
+        val isEmail = android.util.Patterns.EMAIL_ADDRESS.matcher(normalizedContact).matches()
+        val isMobile = isValidMobile(normalizedContact)
 
-        if (normalizedEmail.isBlank() || (!isEmail && !isMobile)) {
+        if (normalizedContact.isBlank() || (!isEmail && !isMobile)) {
             throw IllegalArgumentException(FORGOT_PASSWORD_SEND_FAILED)
         }
 
-        if (isEmail && !emailExists(normalizedEmail)) {
+        if (isEmail && !emailExists(normalizedContact)) {
             throw IllegalArgumentException(FORGOT_PASSWORD_SEND_FAILED)
         }
 
@@ -220,11 +230,11 @@ class MockDataProvider @Inject constructor() {
         val now = System.currentTimeMillis()
         val session = PasswordResetSession(
             sessionId = sessionId,
-            email = normalizedEmail,
+            email = normalizedContact,
             otpCode = AppConstants.MOCK_RESET_OTP,
             expiresAt = now + RESET_OTP_EXPIRY_MS,
             resendAvailableAt = now + RESET_RESEND_DELAY_MS,
-            currentPassword = resolveCurrentPassword(normalizedEmail),
+            currentPassword = resolveCurrentPassword(normalizedContact),
             failureCount = 0,
             verified = false,
             resetToken = null,
@@ -232,21 +242,24 @@ class MockDataProvider @Inject constructor() {
         )
         passwordResetSessions[sessionId] = session
 
-        return ForgotPasswordResponseDto(
-            email = normalizedEmail,
-            sessionId = sessionId,
-            message = FORGOT_PASSWORD_SUCCESS_MESSAGE,
-            expiresAt = session.expiresAt,
+        return ApiResponseDto(
+            statusCode = 200,
+            message = "A 6 digit code was sent to $normalizedContact. Input the code to continue",
+            data = emptyMap(),
         )
     }
 
     fun verifyOtp(request: VerifyOtpRequestDto): ApiResponseDto<VerifyOtpDataDto> {
-        val contact = request.email.trim()
+        val contact = request.username.trim()
 
         passwordResetSessions.values.find { session ->
             matchesContact(session.email, contact)
         }?.let { session ->
             return verifyPasswordResetOtp(request, session)
+        }
+
+        profileVerificationSessions[normalizeContactKey(contact)]?.let { session ->
+            return verifyProfileVerificationOtp(request, session)
         }
 
         val pending = pendingRegistrations.values.find { registration ->
@@ -324,8 +337,8 @@ class MockDataProvider @Inject constructor() {
         )
     }
 
-    fun resendOtp(email: String) {
-        val contact = email.trim()
+    fun resendOtp(username: String) {
+        val contact = username.trim()
 
         passwordResetSessions.values.find { session ->
             matchesContact(session.email, contact)
@@ -337,12 +350,54 @@ class MockDataProvider @Inject constructor() {
         val pending = pendingRegistrations.values.find { registration ->
             matchesContact(registration.email, contact) ||
                 matchesContact(registration.mobileNumber, contact)
-        } ?: throw IllegalArgumentException(FORGOT_PASSWORD_SEND_FAILED)
+        }
+        if (pending != null) {
+            pendingRegistrations[pending.email.lowercase()] = pending.copy(
+                otpCode = generateOtpCode(),
+            )
+            return
+        }
 
-        pendingRegistrations[pending.email.lowercase()] = pending.copy(
-            otpCode = generateOtpCode(),
+        storeProfileVerificationOtp(contact)
+    }
+
+    private fun storeProfileVerificationOtp(contact: String) {
+        val now = System.currentTimeMillis()
+        profileVerificationSessions[normalizeContactKey(contact)] = ProfileVerificationSession(
+            contact = contact,
+            otpCode = AppConstants.MOCK_RESET_OTP,
+            expiresAt = now + RESET_OTP_EXPIRY_MS,
         )
     }
+
+    private fun verifyProfileVerificationOtp(
+        request: VerifyOtpRequestDto,
+        session: ProfileVerificationSession,
+    ): ApiResponseDto<VerifyOtpDataDto> {
+        val contactKey = normalizeContactKey(request.username.trim())
+        if (System.currentTimeMillis() > session.expiresAt) {
+            throw IllegalArgumentException(OTP_CODE_EXPIRED)
+        }
+        if (session.failureCount >= AppConstants.OTP_MAX_FAILURES) {
+            throw IllegalArgumentException(OTP_TOO_MANY_FAILS)
+        }
+        if (request.otp != session.otpCode) {
+            val updated = session.copy(failureCount = session.failureCount + 1)
+            profileVerificationSessions[contactKey] = updated
+            if (updated.failureCount >= AppConstants.OTP_MAX_FAILURES) {
+                throw IllegalArgumentException(OTP_TOO_MANY_FAILS)
+            }
+            throw IllegalArgumentException(OTP_INVALID_CODE)
+        }
+        profileVerificationSessions.remove(contactKey)
+        return ApiResponseDto(
+            statusCode = 200,
+            message = OTP_VERIFICATION_SUCCESS_MESSAGE,
+            data = VerifyOtpDataDto(email = session.contact),
+        )
+    }
+
+    private fun normalizeContactKey(contact: String): String = contact.trim().lowercase()
 
     private fun resendPasswordResetOtp(session: PasswordResetSession) {
         val now = System.currentTimeMillis()
@@ -362,7 +417,7 @@ class MockDataProvider @Inject constructor() {
         passwordResetSessions[session.sessionId] = updated
     }
 
-    fun resetPassword(request: ResetPasswordRequestDto) {
+    fun resetPassword(request: ResetPasswordRequestDto): ApiResponseDto<Map<String, Any>?> {
         val session = passwordResetSessions.values.find {
             it.email.equals(request.username, ignoreCase = true) && it.verified
         } ?: throw IllegalArgumentException(RESET_LINK_EXPIRED)
@@ -380,6 +435,12 @@ class MockDataProvider @Inject constructor() {
         }
 
         passwordResetSessions.remove(session.sessionId)
+
+        return ApiResponseDto(
+            statusCode = 200,
+            message = "Password reset successfully",
+            data = emptyMap(),
+        )
     }
 
     fun getPasswordResetSession(sessionId: String): PasswordResetSession? =
@@ -409,6 +470,7 @@ class MockDataProvider @Inject constructor() {
         private const val RESET_TOKEN_EXPIRY_MS = 15 * 60 * 1000L
 
         val passwordResetSessions: MutableMap<String, PasswordResetSession> = mutableMapOf()
+        val profileVerificationSessions: MutableMap<String, ProfileVerificationSession> = mutableMapOf()
 
         data class PasswordResetSession(
             val sessionId: String,
@@ -421,6 +483,13 @@ class MockDataProvider @Inject constructor() {
             val verified: Boolean,
             val resetToken: String?,
             val resetTokenExpiresAt: Long?,
+        )
+
+        data class ProfileVerificationSession(
+            val contact: String,
+            val otpCode: String,
+            val expiresAt: Long,
+            val failureCount: Int = 0,
         )
 
         const val REGISTER_FULL_NAME_REQUIRED = "Full name is required"

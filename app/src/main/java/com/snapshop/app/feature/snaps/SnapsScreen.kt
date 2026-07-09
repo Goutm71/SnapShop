@@ -4,23 +4,25 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -61,6 +63,7 @@ import com.snapshop.app.core.ui.theme.SnapTextPrimary
 import com.snapshop.app.core.ui.theme.SnapTextSecondary
 import com.snapshop.app.core.ui.layout.SnapContentContainer
 import com.snapshop.app.core.ui.layout.rememberSnapGridColumnCount
+import com.snapshop.app.core.ui.theme.SnapSpacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,7 +79,7 @@ fun SnapsScreen(
 
     LaunchedEffect(tabVisible) {
         if (tabVisible) {
-            viewModel.loadHistory()
+            viewModel.loadHistory(force = true)
         }
     }
 
@@ -112,16 +115,18 @@ fun SnapsScreen(
                 ErrorMessage(errorMessage)
 
             else -> {
-                LazyVerticalStaggeredGrid(
-                    columns = StaggeredGridCells.Fixed(gridColumnCount),
-                    modifier = Modifier.fillMaxSize(),
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(gridColumnCount),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
                     contentPadding = PaddingValues(
-                        start = 16.dp,
-                        end = 16.dp,
-                        bottom = 20.dp
+                        start = SnapSpacing.xxxl,
+                        end = SnapSpacing.xxxl,
+                        bottom = SnapSpacing.xxxl,
                     ),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalItemSpacing = 20.dp,
+                    horizontalArrangement = Arrangement.spacedBy(SnapSpacing.xxxl),
+                    verticalArrangement = Arrangement.spacedBy(SnapSpacing.xxxl),
                 ) {
                     items(
                         items = uiState.snaps,
@@ -246,38 +251,50 @@ private fun SnapProductCard(
             .clickable(onClick = onClick)
             .testTag("snap_card_${snap.id}")
     ) {
-        SnapAsyncImage(
-            model = snap.imageUrl,
-            contentDescription = null,
-            displaySize = SnapImageDisplaySize.Thumbnail,
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(175.dp)
-                .clip(RoundedCornerShape(16.dp)),
-            contentScale = ContentScale.Crop
-        )
+                .aspectRatio(1f)
+                .clip(RoundedCornerShape(SnapSpacing.snapsCardImageRadius))
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (snap.imageUrl.isNotBlank()) {
+                SnapAsyncImage(
+                    model = snap.imageUrl,
+                    contentDescription = null,
+                    displaySize = SnapImageDisplaySize.Thumbnail,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                )
+            }
+        }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(SnapSpacing.snapsCardImageToTitleGap))
 
         Text(
             text = snap.title,
+            modifier = Modifier.height(SnapSpacing.snapsCardTitleHeight),
             style = TextStyle(
                 fontFamily = PlusJakartaSans,
                 fontWeight = FontWeight.Normal,
                 fontSize = 15.sp,
                 color = SnapTextPrimary,
-                lineHeight = 18.sp
+                lineHeight = 18.sp,
             ),
+            minLines = 2,
             maxLines = 2,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(SnapSpacing.snapsCardTitleToFooterGap))
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(SnapSpacing.snapsCardFooterHeight),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             if (snap.price.isNotBlank()) {
                 val displayPrice = if (snap.price.startsWith("$") || snap.price.startsWith("₹")) {
@@ -287,12 +304,15 @@ private fun SnapProductCard(
                 }
                 Text(
                     text = displayPrice,
+                    modifier = Modifier.weight(1f),
                     style = TextStyle(
                         fontFamily = Fraunces,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 20.sp,
-                        color = SnapTextPrimary
-                    )
+                        color = SnapTextPrimary,
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             } else {
                 Spacer(modifier = Modifier.weight(1f))
@@ -302,20 +322,22 @@ private fun SnapProductCard(
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = Color.Transparent,
-                    border = BorderStroke(1.dp, SnapBorder)
+                    border = BorderStroke(SnapSpacing.borderWidth, SnapBorder),
                 ) {
                     Text(
                         text = snap.brand,
                         modifier = Modifier.padding(
-                            horizontal = 12.dp,
-                            vertical = 6.dp
+                            horizontal = SnapSpacing.padding12,
+                            vertical = SnapSpacing.lg,
                         ),
                         style = TextStyle(
                             fontFamily = Inter,
                             fontWeight = FontWeight.Medium,
                             fontSize = 12.sp,
-                            color = SnapTextSecondary
-                        )
+                            color = SnapTextSecondary,
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -330,11 +352,11 @@ private fun SnapsScreenPreview() {
         Column(modifier = Modifier.fillMaxSize().background(Color(0xFFFFF5FF))) {
             HeaderSection(totalCount = 4)
             SearchSection(query = "", onAction = {})
-            LazyVerticalStaggeredGrid(
-                columns = StaggeredGridCells.Fixed(2),
-                contentPadding = PaddingValues(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalItemSpacing = 20.dp,
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                contentPadding = PaddingValues(SnapSpacing.xxxl),
+                horizontalArrangement = Arrangement.spacedBy(SnapSpacing.xxxl),
+                verticalArrangement = Arrangement.spacedBy(SnapSpacing.xxxl),
             ) {
                 items(
                     listOf(

@@ -1,5 +1,6 @@
 package com.snapshop.app.data.mock
 
+import com.snapshop.app.core.common.ContactInputHelper
 import com.snapshop.app.core.common.ApiResult
 import com.snapshop.app.core.common.map
 import com.snapshop.app.core.common.mapSuspend
@@ -9,11 +10,12 @@ import com.snapshop.app.core.model.ResetSession
 import com.snapshop.app.core.model.User
 import com.snapshop.app.core.model.VerifiedResetSession
 import com.snapshop.app.core.network.TokenManager
-import com.snapshop.app.data.mapper.toDomain
 import com.snapshop.app.data.mapper.toLoginResult
+import com.snapshop.app.data.mapper.toResetSession
 import com.snapshop.app.data.mapper.toVerifiedResetSession
 import com.snapshop.app.data.remote.dto.AuthRequestDto
 import com.snapshop.app.data.remote.dto.RegisterRequestDto
+import com.snapshop.app.core.network.ApiResponseStatus
 import com.snapshop.app.data.remote.dto.ResetPasswordRequestDto
 import com.snapshop.app.data.remote.dto.VerifyOtpRequestDto
 import com.snapshop.app.data.repository.AuthRepository
@@ -32,19 +34,19 @@ class MockAuthRepository @Inject constructor(
 
     override val isAuthenticated: Flow<Boolean> = preferencesDataStore.authToken.map { it != null }
 
-    override suspend fun login(email: String, password: String): ApiResult<Pair<String, User>> {
+    override suspend fun login(username: String, password: String): ApiResult<Pair<String, User>> {
         simulateNetworkLatency()
         return safeApiCall {
             mockApi.login(
                 AuthRequestDto(
-                    email = email,
+                    username = username,
                     password = password,
                     deviceType = DEVICE_TYPE_ANDROID,
                     deviceToken = tokenManager.deviceToken(),
                 ),
             )
         }.mapSuspend { response ->
-            val (token, user) = response.toLoginResult(email)
+            val (token, user) = response.toLoginResult(username)
             tokenManager.setBearerToken(token)
             preferencesDataStore.saveUserId(user.id)
             token to user
@@ -53,31 +55,30 @@ class MockAuthRepository @Inject constructor(
 
     override suspend fun register(
         fullName: String,
-        email: String,
-        mobileNumber: String,
+        username: String,
         password: String,
     ): ApiResult<RegistrationResult> = safeApiCall {
         mockApi.register(
             RegisterRequestDto(
                 fullName = fullName,
-                email = email,
-                mobileNumber = mobileNumber,
+                username = username,
                 password = password,
             ),
         )
     }.map {
+        val (email, mobileNumber) = ContactInputHelper.splitUsernameForOtp(username)
+        val contact = email.ifBlank { mobileNumber }
         RegistrationResult(
-            email = email.trim(),
-            mobileNumber = mobileNumber.trim(),
-            message = "A 6 digit code was sent to ${email.trim()}. Input the code to continue",
+            email = email,
+            mobileNumber = mobileNumber,
+            message = "A 6 digit code was sent to $contact. Input the code to continue",
         )
     }
 
-    override suspend fun forgotPassword(email: String): ApiResult<ResetSession> =
+    override suspend fun forgotPassword(username: String): ApiResult<ResetSession> =
         safeApiCall {
-            mockApi.forgotPassword(email)
-        }.map { response ->
-            response.toDomain()
+            val response = mockApi.forgotPassword(username)
+            response.toResetSession(username.trim())
         }
 
     override suspend fun verifyOtp(
@@ -87,7 +88,7 @@ class MockAuthRepository @Inject constructor(
     ): ApiResult<VerifiedResetSession> = safeApiCall {
         mockApi.verifyOtp(
             VerifyOtpRequestDto.create(
-                email = email.ifBlank { mobileNumber }.trim(),
+                username = VerifyOtpRequestDto.resolveUsername(email, mobileNumber),
                 otp = otp,
                 deviceType = DEVICE_TYPE_ANDROID,
                 deviceToken = tokenManager.deviceToken(),
@@ -102,8 +103,8 @@ class MockAuthRepository @Inject constructor(
         session
     }
 
-    override suspend fun resendOtp(email: String): ApiResult<Unit> = safeApiCall {
-        mockApi.resendOtp(email.trim())
+    override suspend fun resendOtp(username: String): ApiResult<Unit> = safeApiCall {
+        mockApi.resendOtp(username.trim())
     }
 
     override suspend fun resetPassword(
@@ -111,13 +112,14 @@ class MockAuthRepository @Inject constructor(
         password: String,
         confirmPassword: String,
     ): ApiResult<Unit> = safeApiCall {
-        mockApi.resetPassword(
+        val response = mockApi.resetPassword(
             ResetPasswordRequestDto(
                 username = username,
                 password = password,
                 confirmPassword = confirmPassword,
             ),
         )
+        ApiResponseStatus.validateOrThrow(response.statusCode, response.message)
     }
 
     override suspend fun logout() {

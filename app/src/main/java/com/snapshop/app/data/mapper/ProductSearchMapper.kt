@@ -1,10 +1,12 @@
 package com.snapshop.app.data.mapper
 
-import com.snapshop.app.core.model.Snap
+import com.snapshop.app.core.network.ApiResponseStatus
+import com.snapshop.app.core.network.ApiException
 import com.snapshop.app.core.model.BuyingOption
 import com.snapshop.app.core.model.ProductSearchResult
 import com.snapshop.app.core.model.SearchQuota
 import com.snapshop.app.core.model.SearchScope
+import com.snapshop.app.core.model.Snap
 import com.snapshop.app.core.model.VisualSearchResult
 import com.snapshop.app.data.remote.dto.ApiResponseDto
 import com.snapshop.app.data.remote.dto.BuyingOptionDto
@@ -16,11 +18,9 @@ fun ApiResponseDto<ProductSearchDataDto>.toVisualSearchResult(
     scope: SearchScope,
     fallbackResultId: String,
 ): Pair<VisualSearchResult, ProductSearchResult?> {
-    if (statusCode != 200) {
-        throw IllegalStateException(message)
-    }
+    ApiResponseStatus.validateOrThrow(statusCode, message)
 
-    val data = data ?: throw IllegalStateException(message)
+    val data = data ?: throw ApiException(message, statusCode)
     val domainResult = data.toProductSearchResult(
         scope = scope,
         fallbackResultId = fallbackResultId,
@@ -129,9 +129,7 @@ private fun formatSearchedAt(raw: String): String {
 }
 
 fun SearchHistoryApiResponse.toSearchHistorySnaps(): List<Snap> {
-    if (statusCode != 200) {
-        throw IllegalStateException(message)
-    }
+    ApiResponseStatus.validateOrThrow(statusCode, message)
     return data?.resolveItems().orEmpty().map { it.toSnap() }
 }
 

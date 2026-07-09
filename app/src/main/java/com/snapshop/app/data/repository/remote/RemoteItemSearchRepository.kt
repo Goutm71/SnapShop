@@ -3,7 +3,7 @@ package com.snapshop.app.data.repository.remote
 import android.content.Context
 import android.net.Uri
 import com.snapshop.app.core.common.ApiResult
-import com.snapshop.app.core.common.SearchConstants
+import com.snapshop.app.core.location.LocationProvider
 import com.snapshop.app.core.model.ProductSearchResult
 import com.snapshop.app.core.model.SearchQuota
 import com.snapshop.app.core.model.SearchScope
@@ -24,6 +24,7 @@ import javax.inject.Singleton
 class RemoteItemSearchRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val searchApi: SearchApi,
+    private val locationProvider: LocationProvider,
 ) : BaseRepository(), ItemSearchRepository {
 
     private val resultCache = ConcurrentHashMap<String, ProductSearchResult>()
@@ -36,12 +37,13 @@ class RemoteItemSearchRepository @Inject constructor(
         scope: SearchScope,
     ): ApiResult<VisualSearchResult> = safeApiCall {
         val fallbackResultId = "search_${System.currentTimeMillis()}"
+        val searchLocation = locationProvider.getSearchLocation()
         val response = searchApi.productSearch(
             image = MultipartRequestBuilder.imagePart(context, imageUri),
             mode = MultipartRequestBuilder.textPart(scope.toApiMode()),
-            latitude = MultipartRequestBuilder.textPart(SearchConstants.DEFAULT_LATITUDE),
-            longitude = MultipartRequestBuilder.textPart(SearchConstants.DEFAULT_LONGITUDE),
-            location = MultipartRequestBuilder.textPart(SearchConstants.DEFAULT_LOCATION),
+            latitude = MultipartRequestBuilder.textPart(searchLocation.latitude),
+            longitude = MultipartRequestBuilder.textPart(searchLocation.longitude),
+            location = MultipartRequestBuilder.textPart(searchLocation.locationLabel),
         )
 
         val (visualResult, productResult) = response.toVisualSearchResult(

@@ -25,7 +25,7 @@ android {
         buildConfigField("String", "API_FALLBACK_IP", "\"\"")
         buildConfigField("String", "API_ACCESS_TOKEN_SECRET", "\"945]Y3x[aRJS}DxE\"")
         buildConfigField("boolean", "USE_MOCK_API", "true")
-        buildConfigField("long", "NETWORK_TIMEOUT_SECONDS", "30L")
+        buildConfigField("long", "NETWORK_TIMEOUT_SECONDS", "300L")
     }
 
     buildTypes {
@@ -111,6 +111,7 @@ dependencies {
     // Wear OS companion sync
     implementation(project(":wear-shared"))
     implementation(libs.play.services.wearable)
+    implementation(libs.play.services.location)
     implementation(libs.kotlinx.coroutines.play.services)
 
     // CameraX

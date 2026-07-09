@@ -9,12 +9,18 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.snapshop.app.R
 import com.snapshop.app.core.common.ApiResult
+import com.snapshop.app.core.common.HttpErrorParser
+import com.snapshop.app.core.location.LocationPermissionManager
 import com.snapshop.app.core.merchant.MerchantRanker
+import com.snapshop.app.core.network.ApiException
+import com.snapshop.app.core.model.SearchScope
 import com.snapshop.app.core.model.VisualSearchResult
+import com.snapshop.app.core.model.SearchQuota
 import com.snapshop.app.core.navigation.NavTimingTracker
 import com.snapshop.app.core.navigation.Searching
 import com.snapshop.app.core.util.DispatcherProvider
 import com.snapshop.app.core.wear.WearNotificationBridge
+import com.snapshop.app.data.repository.ProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
@@ -36,8 +42,10 @@ class SearchingViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     @ApplicationContext private val context: Context,
     private val itemSearchRepository: ItemSearchRepository,
+    private val profileRepository: ProfileRepository,
     private val merchantRanker: MerchantRanker,
     private val wearNotificationBridge: WearNotificationBridge,
+    private val locationPermissionManager: LocationPermissionManager,
     private val dispatchers: DispatcherProvider,
 ) : ViewModel() {
 
@@ -54,8 +62,9 @@ class SearchingViewModel @Inject constructor(
 
     init {
         NavTimingTracker.viewModelInit("Searching")
-        onAction(SearchingUiAction.Start)
     }
+
+    fun hasLocationPermission(): Boolean = locationPermissionManager.hasLocationPermission()
 
     fun onAction(action: SearchingUiAction) {
         when (action) {
@@ -84,10 +93,7 @@ class SearchingViewModel @Inject constructor(
 
             val searchDeferred = async(dispatchers.io) {
                 NavTimingTracker.repositoryCallStart("Searching", "searchItem")
-                val result = itemSearchRepository.searchItem(
-                    imageUri = imageUri,
-                    scope = route.searchScope,
-                )
+                val result = searchWithLocalFallback()
                 NavTimingTracker.repositoryCallEnd(
                     "Searching",
                     "searchItem",
@@ -147,6 +153,37 @@ class SearchingViewModel @Inject constructor(
         }
     }
 
+    private suspend fun searchWithLocalFallback(): ApiResult<VisualSearchResult> {
+        val localResult = itemSearchRepository.searchItem(
+            imageUri = imageUri,
+            scope = SearchScope.LOCAL,
+        )
+        if (shouldFallbackToWorldwide(localResult)) {
+            return itemSearchRepository.searchItem(
+                imageUri = imageUri,
+                scope = SearchScope.WORLDWIDE,
+            )
+        }
+        return localResult
+    }
+
+    private fun shouldFallbackToWorldwide(localResult: ApiResult<VisualSearchResult>): Boolean {
+        return when (localResult) {
+            is ApiResult.Success -> localResult.data is VisualSearchResult.NoMatch
+            is ApiResult.Error -> !isUnauthorizedError(localResult.cause)
+            is ApiResult.Loading -> false
+        }
+    }
+
+    private fun isUnauthorizedError(cause: Throwable?): Boolean {
+        if (cause == null) return false
+        if (HttpErrorParser.isUnauthorized(cause)) return true
+        if (cause is ApiException && cause.statusCode != null) {
+            return HttpErrorParser.isUnauthorizedStatus(cause.statusCode)
+        }
+        return false
+    }
+
     private fun updateProcessingState(
         stepIndex: Int,
         steps: List<String>,
@@ -183,6 +220,7 @@ class SearchingViewModel @Inject constructor(
     private suspend fun handleSearchSuccess(result: VisualSearchResult) {
         when (result) {
             is VisualSearchResult.Match -> {
+                applySearchQuotaToProfile(result.searchQuota)
                 when (val searchResult = itemSearchRepository.getSearchResult(result.resultId)) {
                     is ApiResult.Success -> {
                         val productResult = searchResult.data
@@ -221,6 +259,18 @@ class SearchingViewModel @Inject constructor(
                 _uiState.update { SearchingUiState.NoMatch }
                 sendEvent(SearchingUiEvent.NavigateToNoMatch)
             }
+        }
+    }
+
+    private fun applySearchQuotaToProfile(searchQuota: SearchQuota?) {
+        val quota = searchQuota ?: return
+        profileRepository.cachedProfile()?.let { user ->
+            profileRepository.cacheProfile(
+                user.copy(
+                    snapsUsed = quota.used,
+                    snapsTotal = quota.total,
+                ),
+            )
         }
     }
 

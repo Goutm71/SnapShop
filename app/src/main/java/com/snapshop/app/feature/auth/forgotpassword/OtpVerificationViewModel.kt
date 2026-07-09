@@ -157,7 +157,10 @@ class OtpVerificationViewModel @Inject constructor(
 
             when (
                 val result = authRepository.resendOtp(
-                    email = route.email.ifBlank { route.mobileNumber }.trim(),
+                    username = VerifyOtpRequestDto.resolveUsername(
+                        route.email,
+                        route.mobileNumber,
+                    ),
                 )
             ) {
                 is ApiResult.Success -> {

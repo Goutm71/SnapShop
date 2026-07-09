@@ -39,7 +39,9 @@ data class OtpSession(
 @Immutable
 data class ResetSession(
     val email: String,
-    val sessionId: String,
+    val mobileNumber: String = "",
+    val message: String,
+    val sessionId: String = "",
 )
 
 @Immutable

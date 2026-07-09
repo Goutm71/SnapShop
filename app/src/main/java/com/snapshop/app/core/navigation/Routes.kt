@@ -1,6 +1,5 @@
 package com.snapshop.app.core.navigation
 
-import com.snapshop.app.core.model.SearchScope
 import kotlinx.serialization.Serializable
 
 // Auth
@@ -50,7 +49,6 @@ data class ConfirmPhoto(val imageUri: String)
 @Serializable
 data class Searching(
     val imageUri: String,
-    val searchScope: SearchScope = SearchScope.WORLDWIDE,
 )
 
 @Serializable

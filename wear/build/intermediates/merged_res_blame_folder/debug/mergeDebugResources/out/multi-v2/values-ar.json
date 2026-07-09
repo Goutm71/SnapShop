@@ -4,24 +4,26 @@
             "outputFile": "com.snapshop.app.wear-mergeDebugResources-44:/values-ar/values-ar.xml",
             "map": [
                 {
-                    "source": "/Users/goutam/.gradle/caches/8.13/transforms/34e0de8cb2ec5fab77dba8b01ac584b3/transformed/foundation-release/res/values-ar/values-ar.xml",
+                    "source": "/Users/goutam/.gradle/caches/8.13/transforms/39fca240895e78eb1faf360dfc38e0fe/transformed/compose-material3-1.6.2/res/values-ar/values-ar.xml",
                     "from": {
-                        "startLines": "2,3,4",
-                        "startColumns": "4,4,4",
-                        "startOffsets": "55,136,220",
-                        "endColumns": "80,83,85",
-                        "endOffsets": "131,215,301"
+                        "startLines": "2,10,18,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44",
+                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,451,854,1257,1378,1499,1588,1710,1801,1891,1991,2121,2228,2337,2452,2565,2674,2783,2903,2992,3084,3175",
+                        "endLines": "9,17,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44",
+                        "endColumns": "14,14,14,120,120,88,121,90,89,99,129,106,108,114,112,108,108,119,88,91,90,91",
+                        "endOffsets": "446,849,1252,1373,1494,1583,1705,1796,1886,1986,2116,2223,2332,2447,2560,2669,2778,2898,2987,3079,3170,3262"
                     },
                     "to": {
-                        "startLines": "26,72,73",
-                        "startColumns": "4,4,4",
-                        "startOffsets": "1307,5920,6004",
-                        "endColumns": "80,83,85",
-                        "endOffsets": "1383,5999,6085"
+                        "startLines": "2,10,18,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92",
+                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "105,501,904,6090,6211,6332,6421,6543,6634,6724,6824,6954,7061,7170,7285,7398,7507,7616,7736,7825,7917,8008",
+                        "endLines": "9,17,25,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92",
+                        "endColumns": "14,14,14,120,120,88,121,90,89,99,129,106,108,114,112,108,108,119,88,91,90,91",
+                        "endOffsets": "496,899,1302,6206,6327,6416,6538,6629,6719,6819,6949,7056,7165,7280,7393,7502,7611,7731,7820,7912,8003,8095"
                     }
                 },
                 {
-                    "source": "/Users/goutam/.gradle/caches/8.13/transforms/b1cfc2d4ac79f9be880a2650bdd602a0/transformed/core-1.17.0/res/values-ar/values-ar.xml",
+                    "source": "/Users/goutam/.gradle/caches/8.13/transforms/2bf2eb373f0a004572d3ea4952fe9eca/transformed/core-1.17.0/res/values-ar/values-ar.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9",
                         "startColumns": "4,4,4,4,4,4,4,4",
@@ -38,7 +40,7 @@
                     }
                 },
                 {
-                    "source": "/Users/goutam/.gradle/caches/8.13/transforms/f609c33920b4713b9daad78332682f88/transformed/ui-release/res/values-ar/values-ar.xml",
+                    "source": "/Users/goutam/.gradle/caches/8.13/transforms/9e248a244f53df06f098464195e52b02/transformed/ui-release/res/values-ar/values-ar.xml",
                     "from": {
                         "startLines": "3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -55,7 +57,7 @@
                     }
                 },
                 {
-                    "source": "/Users/goutam/.gradle/caches/8.13/transforms/10820a5353f73acdb3fd572143057e93/transformed/play-services-base-18.5.0/res/values-ar/values.xml",
+                    "source": "/Users/goutam/.gradle/caches/8.13/transforms/55126b5d186e53c3e4aa044fc702c4a6/transformed/play-services-base-18.5.0/res/values-ar/values.xml",
                     "from": {
                         "startLines": "4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20",
                         "startColumns": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
@@ -72,7 +74,7 @@
                     }
                 },
                 {
-                    "source": "/Users/goutam/.gradle/caches/8.13/transforms/fbdf1f1221d0f8f7159f253d1647a0fd/transformed/play-services-basement-18.4.0/res/values-ar/values.xml",
+                    "source": "/Users/goutam/.gradle/caches/8.13/transforms/f50ed0f9fd3bfd693eeb1f8c7f80894d/transformed/play-services-basement-18.4.0/res/values-ar/values.xml",
                     "from": {
                         "startLines": "4",
                         "startColumns": "0",
@@ -89,22 +91,20 @@
                     }
                 },
                 {
-                    "source": "/Users/goutam/.gradle/caches/8.13/transforms/acc0c75e1313ee791968f38d14fdb7de/transformed/compose-material3-1.6.2/res/values-ar/values-ar.xml",
+                    "source": "/Users/goutam/.gradle/caches/8.13/transforms/6a65b7ab4e1b782c9ccb492e76c34dc0/transformed/foundation-release/res/values-ar/values-ar.xml",
                     "from": {
-                        "startLines": "2,10,18,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44",
-                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
-                        "startOffsets": "55,451,854,1257,1378,1499,1588,1710,1801,1891,1991,2121,2228,2337,2452,2565,2674,2783,2903,2992,3084,3175",
-                        "endLines": "9,17,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44",
-                        "endColumns": "14,14,14,120,120,88,121,90,89,99,129,106,108,114,112,108,108,119,88,91,90,91",
-                        "endOffsets": "446,849,1252,1373,1494,1583,1705,1796,1886,1986,2116,2223,2332,2447,2560,2669,2778,2898,2987,3079,3170,3262"
+                        "startLines": "2,3,4",
+                        "startColumns": "4,4,4",
+                        "startOffsets": "55,136,220",
+                        "endColumns": "80,83,85",
+                        "endOffsets": "131,215,301"
                     },
                     "to": {
-                        "startLines": "2,10,18,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92",
-                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
-                        "startOffsets": "105,501,904,6090,6211,6332,6421,6543,6634,6724,6824,6954,7061,7170,7285,7398,7507,7616,7736,7825,7917,8008",
-                        "endLines": "9,17,25,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92",
-                        "endColumns": "14,14,14,120,120,88,121,90,89,99,129,106,108,114,112,108,108,119,88,91,90,91",
-                        "endOffsets": "496,899,1302,6206,6327,6416,6538,6629,6719,6819,6949,7056,7165,7280,7393,7502,7611,7731,7820,7912,8003,8095"
+                        "startLines": "26,72,73",
+                        "startColumns": "4,4,4",
+                        "startOffsets": "1307,5920,6004",
+                        "endColumns": "80,83,85",
+                        "endOffsets": "1383,5999,6085"
                     }
                 }
             ]

@@ -1,6 +1,7 @@
 package com.snapshop.app.data.repository.remote
 
 import com.snapshop.app.core.common.ApiResult
+import com.snapshop.app.core.common.ContactInputHelper
 import com.snapshop.app.core.common.map
 import com.snapshop.app.core.common.mapSuspend
 import com.snapshop.app.core.datastore.UserPreferencesDataStore
@@ -8,9 +9,10 @@ import com.snapshop.app.core.model.RegistrationResult
 import com.snapshop.app.core.model.ResetSession
 import com.snapshop.app.core.model.User
 import com.snapshop.app.core.model.VerifiedResetSession
+import com.snapshop.app.core.network.ApiResponseStatus
 import com.snapshop.app.core.network.TokenManager
-import com.snapshop.app.data.mapper.toDomain
 import com.snapshop.app.data.mapper.toLoginResult
+import com.snapshop.app.data.mapper.toResetSession
 import com.snapshop.app.data.mapper.toVerifiedResetSession
 import com.snapshop.app.data.remote.api.AuthApi
 import com.snapshop.app.data.remote.api.ProfileApi
@@ -20,6 +22,7 @@ import com.snapshop.app.data.remote.dto.RegisterRequestDto
 import com.snapshop.app.data.remote.dto.ResendOtpRequestDto
 import com.snapshop.app.data.remote.dto.ResetPasswordRequestDto
 import com.snapshop.app.data.remote.dto.VerifyOtpRequestDto
+import com.snapshop.app.data.remote.dto.ensureSuccess
 import com.snapshop.app.data.repository.AuthRepository
 import com.snapshop.app.data.repository.BaseRepository
 import kotlinx.coroutines.flow.Flow
@@ -37,18 +40,18 @@ class RemoteAuthRepository @Inject constructor(
 
     override val isAuthenticated: Flow<Boolean> = preferencesDataStore.authToken.map { it != null }
 
-    override suspend fun login(email: String, password: String): ApiResult<Pair<String, User>> =
+    override suspend fun login(username: String, password: String): ApiResult<Pair<String, User>> =
         safeApiCall {
             authApi.login(
                 AuthRequestDto(
-                    email = email,
+                    username = username,
                     password = password,
                     deviceType = DEVICE_TYPE_ANDROID,
                     deviceToken = tokenManager.deviceToken(),
                 ),
             )
         }.mapSuspend { response ->
-            val (token, user) = response.toLoginResult(email)
+            val (token, user) = response.toLoginResult(username)
             tokenManager.setBearerToken(token)
             preferencesDataStore.saveUserId(user.id)
             token to user
@@ -56,30 +59,29 @@ class RemoteAuthRepository @Inject constructor(
 
     override suspend fun register(
         fullName: String,
-        email: String,
-        mobileNumber: String,
+        username: String,
         password: String,
     ): ApiResult<RegistrationResult> = safeApiCall {
         val response = authApi.register(
             RegisterRequestDto(
                 fullName = fullName,
-                email = email,
-                mobileNumber = mobileNumber,
+                username = username,
                 password = password,
             ),
         )
+        response.ensureSuccess()
+        val (email, mobileNumber) = ContactInputHelper.splitUsernameForOtp(username)
         RegistrationResult(
-            email = email.trim(),
-            mobileNumber = mobileNumber.trim(),
+            email = email,
+            mobileNumber = mobileNumber,
             message = response.message,
         )
     }
 
-    override suspend fun forgotPassword(email: String): ApiResult<ResetSession> =
+    override suspend fun forgotPassword(username: String): ApiResult<ResetSession> =
         safeApiCall {
-            authApi.forgotPassword(ForgotPasswordRequestDto(email.trim()))
-        }.map { response ->
-            response.toDomain()
+            val response = authApi.forgotPassword(ForgotPasswordRequestDto(username.trim()))
+            response.toResetSession(username.trim())
         }
 
     override suspend fun verifyOtp(
@@ -89,7 +91,7 @@ class RemoteAuthRepository @Inject constructor(
     ): ApiResult<VerifiedResetSession> = safeApiCall {
         authApi.verifyOtp(
             VerifyOtpRequestDto.create(
-                email = email.ifBlank { mobileNumber }.trim(),
+                username = VerifyOtpRequestDto.resolveUsername(email, mobileNumber),
                 otp = otp,
                 deviceType = DEVICE_TYPE_ANDROID,
                 deviceToken = tokenManager.deviceToken(),
@@ -104,11 +106,9 @@ class RemoteAuthRepository @Inject constructor(
         session
     }
 
-    override suspend fun resendOtp(email: String): ApiResult<Unit> = safeApiCall {
-        val response = authApi.resendOtp(ResendOtpRequestDto(email.trim()))
-        if (response.statusCode != 200) {
-            throw IllegalStateException(response.message)
-        }
+    override suspend fun resendOtp(username: String): ApiResult<Unit> = safeApiCall {
+        val response = authApi.resendOtp(ResendOtpRequestDto(username.trim()))
+        ApiResponseStatus.validateOrThrow(response.statusCode, response.message)
     }
 
     override suspend fun resetPassword(
@@ -116,21 +116,20 @@ class RemoteAuthRepository @Inject constructor(
         password: String,
         confirmPassword: String,
     ): ApiResult<Unit> = safeApiCall {
-        authApi.resetPassword(
+        val response = authApi.resetPassword(
             ResetPasswordRequestDto(
                 username = username,
                 password = password,
                 confirmPassword = confirmPassword,
             ),
         )
+        ApiResponseStatus.validateOrThrow(response.statusCode, response.message)
     }
 
     override suspend fun logout() {
         runCatching {
             val response = profileApi.logout()
-            if (response.statusCode != 200) {
-                throw IllegalStateException(response.message)
-            }
+            ApiResponseStatus.validateOrThrow(response.statusCode, response.message)
         }
         tokenManager.clearBearerToken()
         preferencesDataStore.clearSession()

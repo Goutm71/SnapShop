@@ -7,6 +7,7 @@ sealed interface HomeUiState {
 
     data class Success(
         val user: User,
+        val isProcessingGalleryImage: Boolean = false,
     ) : HomeUiState
 
     data class Error(

@@ -9,32 +9,36 @@ import com.snapshop.app.core.model.Snap
 import com.snapshop.app.core.model.SubscriptionPlan
 import com.snapshop.app.core.model.User
 import com.snapshop.app.data.remote.dto.ProductDto
-import com.snapshop.app.data.remote.dto.ForgotPasswordResponseDto
 import com.snapshop.app.data.remote.dto.ApiResponseDto
 import com.snapshop.app.data.remote.dto.RegisterResponseDto
 import com.snapshop.app.data.remote.dto.SignInDataDto
 import com.snapshop.app.data.remote.dto.VerifyOtpDataDto
 import com.snapshop.app.data.remote.dto.SnapDto
 import com.snapshop.app.data.remote.dto.SubscriptionPlanDto
-import com.snapshop.app.data.remote.dto.SubscriptionSettingsDataDto
+import com.snapshop.app.core.network.ApiResponseStatus
+import com.snapshop.app.core.network.ApiException
 import com.snapshop.app.core.common.AppConstants
+import com.snapshop.app.core.common.ContactInputHelper
 import com.snapshop.app.data.remote.dto.UserDto
 
-fun ForgotPasswordResponseDto.toDomain(): ResetSession = ResetSession(
-    email = email,
-    sessionId = sessionId,
-)
+fun ApiResponseDto<*>.toResetSession(username: String): ResetSession {
+    ApiResponseStatus.validateOrThrow(statusCode, message)
+    val (email, mobileNumber) = ContactInputHelper.splitUsernameForOtp(username)
+    return ResetSession(
+        email = email,
+        mobileNumber = mobileNumber,
+        message = message,
+    )
+}
 
 fun ApiResponseDto<SignInDataDto>.toLoginResult(email: String): Pair<String, User> {
-    if (statusCode != 200) {
-        throw IllegalStateException(message)
-    }
-    val signInData = data ?: throw IllegalStateException(message)
+    ApiResponseStatus.validateOrThrow(statusCode, message)
+    val signInData = data ?: throw ApiException(message, statusCode)
     val userId = signInData.mongoId?.takeIf { it.isNotBlank() }
         ?: signInData.id?.takeIf { it.isNotBlank() }
-        ?: throw IllegalStateException(message)
+        ?: throw ApiException(message, statusCode)
     val accessToken = signInData.accessToken?.takeIf { it.isNotBlank() }
-        ?: throw IllegalStateException(message)
+        ?: throw ApiException(message, statusCode)
 
     return accessToken to User(
         id = userId,
@@ -46,10 +50,8 @@ fun ApiResponseDto<SignInDataDto>.toLoginResult(email: String): Pair<String, Use
 }
 
 fun ApiResponseDto<VerifyOtpDataDto>.toVerifiedResetSession(): VerifiedResetSession {
-    if (statusCode != 200) {
-        throw IllegalStateException(message)
-    }
-    return data?.toDomain() ?: throw IllegalStateException(message)
+    ApiResponseStatus.validateOrThrow(statusCode, message)
+    return data?.toDomain() ?: throw ApiException(message, statusCode)
 }
 
 fun VerifyOtpDataDto.toDomain(): VerifiedResetSession = VerifiedResetSession(
@@ -87,6 +89,7 @@ fun UserDto.toDomain(): User = User(
     snapsUsed = if (id == "user_001") 4 else 6,
     snapsTotal = AppConstants.FREE_SEARCH_LIMIT,
     planName = if (id == "user_001") "Yearly Plan" else "Free",
+    billingCycle = if (id == "user_001") "$39.99 / year" else null,
     subscriptionType = if (id == "user_001") "premium" else "free",
     isSubscribed = id == "user_001",
 )
@@ -123,15 +126,13 @@ fun SubscriptionPlanDto.toDomain(): SubscriptionPlan = SubscriptionPlan(
     name = resolveName(),
     price = resolvePrice(),
     billingPeriod = resolveBillingPeriod(),
-    features = features.orEmpty(),
-    isPopular = isPopular,
+    features = resolveFeatures(),
+    isPopular = resolveIsPopular(),
 )
 
-fun ApiResponseDto<SubscriptionSettingsDataDto>.toSubscriptionPlans(): List<SubscriptionPlan> {
-    if (statusCode != 200) {
-        throw IllegalStateException(message)
-    }
-    return data?.resolvePlans().orEmpty().map { it.toDomain() }
+fun ApiResponseDto<List<SubscriptionPlanDto>>.toSubscriptionPlans(): List<SubscriptionPlan> {
+    ApiResponseStatus.validateOrThrow(statusCode, message)
+    return data.orEmpty().map { it.toDomain() }
 }
 
 fun List<ProductDto>.toDomainProducts(): List<Product> = map { it.toDomain() }

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.snapshop.app.R
 import com.snapshop.app.core.common.ApiResult
+import com.snapshop.app.core.common.ContactInputHelper
 import com.snapshop.app.core.util.DispatcherProvider
 import com.snapshop.app.data.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -42,19 +43,11 @@ class RegistrationViewModel @Inject constructor(
                     )
                 }
             }
-            is RegistrationUiAction.EmailChanged -> {
+            is RegistrationUiAction.ContactChanged -> {
                 _uiState.update {
                     it.copy(
-                        email = action.email,
-                        emailError = null,
-                    )
-                }
-            }
-            is RegistrationUiAction.MobileNumberChanged -> {
-                _uiState.update {
-                    it.copy(
-                        mobileNumber = action.mobileNumber,
-                        mobileNumberError = null,
+                        contact = action.contact,
+                        contactError = null,
                     )
                 }
             }
@@ -63,6 +56,14 @@ class RegistrationViewModel @Inject constructor(
                     it.copy(
                         password = action.password,
                         passwordError = null,
+                    )
+                }
+            }
+            is RegistrationUiAction.ConfirmPasswordChanged -> {
+                _uiState.update {
+                    it.copy(
+                        confirmPassword = action.confirmPassword,
+                        confirmPasswordError = null,
                     )
                 }
             }
@@ -91,24 +92,27 @@ class RegistrationViewModel @Inject constructor(
     private fun createAccount() {
         val state = _uiState.value
         val fullNameError = RegistrationValidator.validateFullName(state.fullName)?.toMessage()
-        val emailError = RegistrationValidator.validateEmail(state.email)?.toMessage()
-        val mobileNumberError = RegistrationValidator.validateMobileNumber(state.mobileNumber)?.toMessage()
+        val contactError = RegistrationValidator.validateContact(state.contact)?.toMessage()
         val passwordError = RegistrationValidator.validatePassword(state.password)?.toMessage()
+        val confirmPasswordError = RegistrationValidator.validateConfirmPassword(
+            password = state.password,
+            confirmPassword = state.confirmPassword,
+        )?.toMessage()
         val termsError = RegistrationValidator.validateTerms(state.termsAccepted)?.toMessage()
 
         if (
             fullNameError != null ||
-            emailError != null ||
-            mobileNumberError != null ||
+            contactError != null ||
             passwordError != null ||
+            confirmPasswordError != null ||
             termsError != null
         ) {
             _uiState.update {
                 it.copy(
                     fullNameError = fullNameError,
-                    emailError = emailError,
-                    mobileNumberError = mobileNumberError,
+                    contactError = contactError,
                     passwordError = passwordError,
+                    confirmPasswordError = confirmPasswordError,
                     termsError = termsError,
                 )
             }
@@ -118,11 +122,12 @@ class RegistrationViewModel @Inject constructor(
         viewModelScope.launch(dispatchers.io) {
             _uiState.update { it.copy(isLoading = true) }
 
+            val username = ContactInputHelper.formatRegistrationUsernameForApi(state.contact.trim())
+
             when (
                 val result = authRepository.register(
                     fullName = state.fullName.trim(),
-                    email = state.email.trim(),
-                    mobileNumber = state.mobileNumber.trim(),
+                    username = username,
                     password = state.password,
                 )
             ) {
@@ -148,18 +153,18 @@ class RegistrationViewModel @Inject constructor(
     private fun RegistrationFieldError.toMessage(): String = when (this) {
         RegistrationFieldError.FULL_NAME_REQUIRED ->
             context.getString(R.string.registration_error_full_name_required)
-        RegistrationFieldError.EMAIL_REQUIRED ->
-            context.getString(R.string.registration_error_email_required)
-        RegistrationFieldError.EMAIL_INVALID ->
-            context.getString(R.string.registration_error_email_invalid)
-        RegistrationFieldError.MOBILE_NUMBER_REQUIRED ->
-            context.getString(R.string.registration_error_mobile_required)
-        RegistrationFieldError.MOBILE_NUMBER_INVALID ->
-            context.getString(R.string.registration_error_mobile_invalid)
+        RegistrationFieldError.CONTACT_REQUIRED ->
+            context.getString(R.string.registration_error_contact_required)
+        RegistrationFieldError.CONTACT_INVALID ->
+            context.getString(R.string.registration_error_contact_invalid)
         RegistrationFieldError.PASSWORD_REQUIRED ->
             context.getString(R.string.registration_error_password_required)
         RegistrationFieldError.PASSWORD_TOO_SHORT ->
             context.getString(R.string.registration_error_password_too_short)
+        RegistrationFieldError.CONFIRM_PASSWORD_REQUIRED ->
+            context.getString(R.string.registration_error_confirm_password_required)
+        RegistrationFieldError.CONFIRM_PASSWORD_MISMATCH ->
+            context.getString(R.string.registration_error_confirm_password_mismatch)
         RegistrationFieldError.TERMS_REQUIRED ->
             context.getString(R.string.registration_error_terms_required)
     }

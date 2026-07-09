@@ -55,6 +55,18 @@ object SnapSpacing {
     val otpBoxGap = 6.dp
     val otpSectionGap = 16.dp
 
+    val homeMembershipButtonRadius = 8.dp
+    val homeMembershipButtonHorizontalPadding = 12.dp
+    val homeMembershipButtonVerticalPadding = 8.dp
+    val homeMembershipIconSize = 20.dp
+
+    val profileCardRadius = 24.dp
+    val profileHeaderTopPadding = 40.dp
+    val profileSectionGap = 16.dp
+    val profilePlanRibbonHorizontalPadding = 12.dp
+    val profilePlanRibbonVerticalPadding = 6.dp
+    val profileMenuItemVerticalPadding = 18.dp
+
     // Home screen (Figma node 4002:291) — offsets below status bar
     val homeHorizontalPadding = 26.dp
     val homeHeaderTopPadding = 8.dp
@@ -82,6 +94,8 @@ object SnapSpacing {
     val homeCtaGap = 8.dp
     val homeHeroHeight = 370.dp
     val homeHeroClusterWidth = 300.dp
+    val homeHeroCollageWidth = 360.dp
+    val homeHeroCollageHeight = 280.dp
     val homeMarketingTopSpacing = 16.dp
     val homeCtaTopPadding = 16.dp
 
@@ -198,4 +212,9 @@ object SnapSpacing {
     val navigationRailItemGap = 8.dp
     val navigationRailItemPadding = 12.dp
     val snapsGridMinCellWidth = 200.dp
+    val snapsCardImageRadius = 16.dp
+    val snapsCardImageToTitleGap = 10.dp
+    val snapsCardTitleHeight = 36.dp
+    val snapsCardTitleToFooterGap = 8.dp
+    val snapsCardFooterHeight = 32.dp
 }

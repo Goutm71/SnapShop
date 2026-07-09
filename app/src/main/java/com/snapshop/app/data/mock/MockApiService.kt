@@ -5,14 +5,13 @@ import com.snapshop.app.core.common.AppConstants
 import com.snapshop.app.data.remote.dto.ApiResponseDto
 import com.snapshop.app.data.remote.dto.AuthRequestDto
 import com.snapshop.app.data.remote.dto.SignInDataDto
-import com.snapshop.app.data.remote.dto.ForgotPasswordResponseDto
 import com.snapshop.app.data.remote.dto.HistoryResponseDto
 import com.snapshop.app.data.remote.dto.SearchHistoryApiResponse
 import com.snapshop.app.data.remote.dto.ProductsResponseDto
 import com.snapshop.app.data.remote.dto.RegisterRequestDto
 import com.snapshop.app.data.remote.dto.RegisterResponseDto
 import com.snapshop.app.data.remote.dto.ResetPasswordRequestDto
-import com.snapshop.app.data.remote.dto.SubscriptionSettingsDataDto
+import com.snapshop.app.data.remote.dto.SubscriptionPlanDto
 import com.snapshop.app.data.remote.dto.UserDto
 import com.snapshop.app.data.remote.dto.VerifyOtpRequestDto
 import com.snapshop.app.data.remote.dto.VerifyOtpDataDto
@@ -26,7 +25,7 @@ class MockApiService @Inject constructor(
 ) {
 
     suspend fun login(request: AuthRequestDto): ApiResponseDto<SignInDataDto> {
-        if (!mockDataProvider.isValidLogin(request.email, request.password)) {
+        if (!mockDataProvider.isValidLogin(request.username, request.password)) {
             throw IllegalArgumentException("Invalid email or password")
         }
         return mockDataProvider.authLoginResponse(request)
@@ -37,9 +36,9 @@ class MockApiService @Inject constructor(
         return mockDataProvider.register(request)
     }
 
-    suspend fun forgotPassword(email: String): ForgotPasswordResponseDto {
+    suspend fun forgotPassword(username: String): ApiResponseDto<Map<String, Any>?> {
         delay(AppConstants.FORGOT_PASSWORD_MOCK_DELAY_MS)
-        return mockDataProvider.forgotPassword(email)
+        return mockDataProvider.forgotPassword(username)
     }
 
     suspend fun verifyOtp(request: VerifyOtpRequestDto): ApiResponseDto<VerifyOtpDataDto> {
@@ -47,14 +46,14 @@ class MockApiService @Inject constructor(
         return mockDataProvider.verifyOtp(request)
     }
 
-    suspend fun resendOtp(email: String) {
+    suspend fun resendOtp(username: String) {
         delay(AppConstants.MOCK_NETWORK_DELAY_MS)
-        mockDataProvider.resendOtp(email)
+        mockDataProvider.resendOtp(username)
     }
 
-    suspend fun resetPassword(request: ResetPasswordRequestDto) {
+    suspend fun resetPassword(request: ResetPasswordRequestDto): ApiResponseDto<Map<String, Any>?> {
         delay(AppConstants.MOCK_NETWORK_DELAY_MS)
-        mockDataProvider.resetPassword(request)
+        return mockDataProvider.resetPassword(request)
     }
 
     suspend fun getProfile(userId: String? = null): UserDto = mockDataProvider.profileResponse(userId)
@@ -78,7 +77,7 @@ class MockApiService @Inject constructor(
 
     suspend fun getSearchHistory(): SearchHistoryApiResponse = mockDataProvider.searchHistoryResponse()
 
-    suspend fun getSubscriptionSettings(): ApiResponseDto<SubscriptionSettingsDataDto> =
+    suspend fun getSubscriptionSettings(): ApiResponseDto<List<SubscriptionPlanDto>> =
         mockDataProvider.subscriptionSettingsResponse()
 
     suspend fun verifyPassword(userId: String?, password: String) {

@@ -4,6 +4,10 @@
     <string name="splash_logo_content_description">Snap Shop logo</string>
     <string name="splash_wordmark_content_description">Snap Shop</string>
 
+    <string name="country_picker_title">Select country</string>
+    <string name="country_picker_search_label">Search</string>
+    <string name="country_picker_search_placeholder">Search country or code</string>
+
     <string name="login_welcome_back">Welcome Back</string>
     <string name="login_subtitle">Sign in to continue</string>
     <string name="login_email_label">Email/Mobile number</string>
@@ -25,12 +29,16 @@
     <string name="registration_title">Create an Account</string>
     <string name="registration_full_name_label">Full Name</string>
     <string name="registration_full_name_placeholder">e.g. John Smith</string>
+    <string name="registration_contact_label">Email/Mobile Number</string>
+    <string name="registration_contact_placeholder">Enter Email/Mobile</string>
     <string name="registration_email_label">Email Address</string>
     <string name="registration_email_placeholder">Enter your Email</string>
     <string name="registration_mobile_label">Mobile number</string>
     <string name="registration_mobile_placeholder">Enter your mobile number</string>
-    <string name="registration_password_label">Password</string>
-    <string name="registration_password_placeholder">Enter your Password</string>
+    <string name="registration_password_label">Create Password</string>
+    <string name="registration_password_placeholder">Create Password</string>
+    <string name="registration_confirm_password_label">Confirm Password</string>
+    <string name="registration_confirm_password_placeholder">Confirm Password</string>
     <string name="registration_terms_label">I agree to the Terms of Service and Privacy Policy</string>
     <string name="registration_create_account">Create An Account</string>
     <string name="registration_has_account">Already have an account? </string>
@@ -38,6 +46,10 @@
     <string name="registration_logo_content_description">Snap Shop logo</string>
     <string name="registration_terms_checkbox_description">  Agree to Terms of Service and Privacy Policy</string>
     <string name="registration_error_full_name_required">Full name is required</string>
+    <string name="registration_error_contact_required">Email/Mobile number is required</string>
+    <string name="registration_error_contact_invalid">Enter a valid email or mobile number</string>
+    <string name="registration_error_confirm_password_required">Please confirm your password</string>
+    <string name="registration_error_confirm_password_mismatch">Passwords do not match</string>
     <string name="registration_error_email_required">Email is required</string>
     <string name="registration_error_email_invalid">Please enter a valid email</string>
     <string name="registration_error_mobile_required">Mobile number is required</string>
@@ -87,12 +99,58 @@
     <string name="reset_password_error_same_as_current">Must be different from current password</string>
     <string name="reset_password_error_link_expired">Link has expired</string>
 
+    <string name="subscription_available_plans">Available Plans</string>
+    <string name="subscription_subtitle">Subscribe to keep shopping in a snap!</string>
+    <string name="subscription_switch_subtitle">Upgrade or switch your subscription</string>
+    <string name="subscription_disclaimer">Cancel anytime · No hidden fees · Billed via Apple Pay or Google Pay.</string>
+    <string name="subscription_subscribe_cta">Subscribe %1$s</string>
+    <string name="subscription_switch_plan">Switch Plan</string>
+    <string name="subscription_maybe_later">Maybe Later</string>
+    <string name="subscription_cancel_plan">Cancel Plan</string>
+    <string name="subscription_current_plan">Current Plan</string>
+    <string name="subscription_switch_to_monthly">Switch to Monthly</string>
+    <string name="subscription_best_value_save">Best Value – Save %1$d%%</string>
+    <string name="subscription_logo_content_description">Snap Shop logo</string>
+
+    <string name="profile_title">Profile</string>
+    <string name="profile_total_searches">Total Searches</string>
+    <string name="profile_current_plan">Current Plan</string>
+    <string name="profile_change_password">Change Password</string>
+    <string name="profile_delete_account">Delete Account</string>
+    <string name="profile_privacy_policy">Privacy Policy</string>
+    <string name="profile_log_out">Log Out</string>
+    <string name="profile_edit_avatar">Edit profile photo</string>
+    <string name="profile_avatar">Profile photo</string>
+    <string name="profile_subscribed_status">✦ Subscribed – Unlimited</string>
+    <string name="profile_free_status">✦ Free Plan</string>
+    <string name="profile_subscribe">Subscribe</string>
+    <string name="profile_manage">Manage</string>
+
+    <string name="edit_profile_full_name_label">Full Name</string>
+    <string name="edit_profile_full_name_placeholder">Enter your full name</string>
+    <string name="edit_profile_email_label">Email Address</string>
+    <string name="edit_profile_email_placeholder">Enter your email</string>
+    <string name="edit_profile_mobile_label">Mobile Number</string>
+    <string name="edit_profile_mobile_placeholder">Enter your mobile number</string>
+    <string name="edit_profile_verify">Verify</string>
+    <string name="edit_profile_verify_email_prompt">Verify email address to continue</string>
+    <string name="edit_profile_verify_mobile_prompt">Verify mobile number to continue</string>
+    <string name="edit_profile_update_button">Update profile</string>
+    <string name="edit_profile_verify_email_title">Verify Email Address</string>
+    <string name="edit_profile_verify_mobile_title">Verify Mobile Number</string>
+    <string name="edit_profile_otp_sent_prefix">We sent a 6-digit OTP to </string>
+    <string name="edit_profile_otp_remaining_prefix">Remaining Time: </string>
+    <string name="edit_profile_verify_otp">Verify OTP</string>
+
     <string name="home_logo_content_description">Snap Shop logo</string>
     <string name="home_wordmark_content_description">Snap Shop</string>
     <string name="home_quota_format">%1$d/%2$d Snaps</string>
+    <string name="home_membership">Membership</string>
+    <string name="home_membership_content_description">View membership plans</string>
     <string name="home_title">Shop Faster, Smarter, Better</string>
     <string name="home_subtitle">Snap any item and instantly be able to buy it at the lowest price.</string>
     <string name="home_take_photo">Take a Photo</string>
+    <string name="home_upload_from_gallery">Upload from Gallery</string>
     <string name="home_label_shop">Shop</string>
     <string name="home_label_save_money">Save Money</string>
 

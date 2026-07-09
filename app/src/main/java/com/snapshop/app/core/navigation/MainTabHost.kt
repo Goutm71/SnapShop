@@ -33,6 +33,7 @@ fun MainTabHost(
     onNavigateToCamera: () -> Unit,
     onNavigateToSubscription: () -> Unit,
     onNavigateToSnapDetails: (String) -> Unit,
+    onNavigateToConfirmPhoto: (String) -> Unit,
     onNavigateToChangePassword: () -> Unit,
     onNavigateToDeleteAccount: () -> Unit,
     onNavigateToPrivacyPolicy: () -> Unit,
@@ -68,6 +69,7 @@ fun MainTabHost(
                     viewModel = homeViewModel,
                     onNavigateToCamera = onNavigateToCamera,
                     onNavigateToSubscription = onNavigateToSubscription,
+                    onNavigateToConfirmPhoto = onNavigateToConfirmPhoto,
                 )
             }
         }

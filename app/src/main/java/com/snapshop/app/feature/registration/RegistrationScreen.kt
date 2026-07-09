@@ -1,12 +1,8 @@
 package com.snapshop.app.feature.registration
 
 import android.widget.Toast
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,6 +17,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.MaterialTheme
@@ -30,7 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.Image
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -52,22 +50,21 @@ import com.snapshop.app.R
 import com.snapshop.app.core.ui.insets.snapNavigationBarPadding
 import com.snapshop.app.core.ui.insets.snapStatusBarPadding
 import com.snapshop.app.core.ui.layout.SnapContentContainer
+import com.snapshop.app.core.ui.components.AppEmailOrMobileField
 import com.snapshop.app.core.ui.components.AppLoadingButton
 import com.snapshop.app.core.ui.components.AppPasswordField
 import com.snapshop.app.core.ui.components.AppSocialLoginButton
 import com.snapshop.app.core.ui.components.AppTextField
+import com.snapshop.app.core.ui.components.ContactInputMode
+import com.snapshop.app.core.ui.components.FieldIconPrefix
 import com.snapshop.app.core.ui.components.SocialProvider
 import com.snapshop.app.core.ui.theme.AppTheme
 import com.snapshop.app.core.ui.theme.PrimaryColor
 import com.snapshop.app.core.ui.theme.SnapBodySmallBoldStyle
 import com.snapshop.app.core.ui.theme.SnapBodySmallStyle
-import com.snapshop.app.core.ui.theme.SnapDarkBackground
-import com.snapshop.app.core.ui.theme.SnapDarkSurface
 import com.snapshop.app.core.ui.theme.SnapHeadlineStyle
 import com.snapshop.app.core.ui.theme.SnapPrimaryButton
 import com.snapshop.app.core.ui.theme.SnapSpacing
-import com.snapshop.app.core.ui.theme.SnapSplashGradientEnd
-import com.snapshop.app.core.ui.theme.SnapSplashGradientStart
 
 @Composable
 fun RegistrationScreen(
@@ -105,152 +102,135 @@ private fun RegistrationContent(
     onAction: (RegistrationUiAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isDarkTheme = false
-    val gradientColors = if (isDarkTheme) {
-        listOf(SnapDarkBackground, SnapDarkSurface)
-    } else {
-        listOf(SnapSplashGradientStart, SnapSplashGradientEnd)
-    }
-
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(
-                brush = Brush.verticalGradient(colors = gradientColors),
-            ),
+    SnapContentContainer(
+        modifier = modifier,
+        maxWidth = SnapSpacing.authContentMaxWidth,
     ) {
-        SnapContentContainer(maxWidth = SnapSpacing.authContentMaxWidth) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .snapStatusBarPadding()
-                    .snapNavigationBarPadding()
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = SnapSpacing.xxxl)
-                    .padding(top = SnapSpacing.xxxl, bottom = SnapSpacing.xxxl)
-                    .testTag("registration_screen"),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-        RegistrationHeader()
-
-        Spacer(modifier = Modifier.height(SnapSpacing.registrationSectionGap))
-
-        AppTextField(
-            value = uiState.fullName,
-            onValueChange = { onAction(RegistrationUiAction.FullNameChanged(it)) },
-            label = stringResource(R.string.registration_full_name_label),
-            placeholder = stringResource(R.string.registration_full_name_placeholder),
-            isError = uiState.fullNameError != null,
-            supportingText = uiState.fullNameError,
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.Words,
-                keyboardType = KeyboardType.Text,
-                imeAction = ImeAction.Next,
-            ),
-            enabled = !uiState.isLoading,
-            testTag = "registration_full_name_field",
-        )
-
-        Spacer(modifier = Modifier.height(SnapSpacing.registrationFieldGap))
-
-
-        AppTextField(
-            value = uiState.mobileNumber,
-            onValueChange = { onAction(RegistrationUiAction.MobileNumberChanged(it)) },
-            label = stringResource(R.string.registration_mobile_label),
-            placeholder = stringResource(R.string.registration_mobile_placeholder),
-            isError = uiState.mobileNumberError != null,
-            supportingText = uiState.mobileNumberError,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Phone,
-                imeAction = ImeAction.Next,
-            ),
-            enabled = !uiState.isLoading,
-            testTag = "registration_mobile_field",
-        )
-        Spacer(modifier = Modifier.height(SnapSpacing.registrationFieldGap))
-
-        AppTextField(
-            value = uiState.email,
-            onValueChange = { onAction(RegistrationUiAction.EmailChanged(it)) },
-            label = stringResource(R.string.registration_email_label),
-            placeholder = stringResource(R.string.registration_email_placeholder),
-            isError = uiState.emailError != null,
-            supportingText = uiState.emailError,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Email,
-                imeAction = ImeAction.Next,
-            ),
-            enabled = !uiState.isLoading,
-            testTag = "registration_email_field",
-        )
-
-        Spacer(modifier = Modifier.height(SnapSpacing.registrationFieldGap))
-
-        AppPasswordField(
-            value = uiState.password,
-            onValueChange = { onAction(RegistrationUiAction.PasswordChanged(it)) },
-            label = stringResource(R.string.registration_password_label),
-            placeholder = stringResource(R.string.registration_password_placeholder),
-            isError = uiState.passwordError != null,
-            supportingText = uiState.passwordError,
-            imeAction = ImeAction.Done,
-            keyboardActions = KeyboardActions(
-                onDone = {
-                    if (uiState.isCreateAccountEnabled) {
-                        onAction(RegistrationUiAction.CreateAccountClicked)
-                    }
-                },
-            ),
-            enabled = !uiState.isLoading,
-            testTag = "registration_password_field",
-        )
-
-        Spacer(modifier = Modifier.height(SnapSpacing.registrationFieldGap))
-
-        RegistrationTermsRow(
-            accepted = uiState.termsAccepted,
-            errorMessage = uiState.termsError,
-            enabled = !uiState.isLoading,
-            onAcceptedChange = { onAction(RegistrationUiAction.TermsAcceptedChanged(it)) },
-        )
-
-        Spacer(modifier = Modifier.height(SnapSpacing.registrationSectionGap))
-
-        AppLoadingButton(
-            text = stringResource(R.string.registration_create_account),
-            onClick = { onAction(RegistrationUiAction.CreateAccountClicked) },
-            isLoading = uiState.isLoading,
-            enabled = uiState.isCreateAccountEnabled,
-            testTag = "registration_create_account_button",
-        )
-
-        Spacer(modifier = Modifier.height(SnapSpacing.registrationSectionGap))
-
-        RegistrationLoginPrompt(
-            onLoginClick = { onAction(RegistrationUiAction.LoginClicked) },
-        )
-
-        Spacer(modifier = Modifier.height(SnapSpacing.registrationSectionGap))
-
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(SnapSpacing.loginSocialGap),
-            modifier = Modifier.testTag("registration_social_buttons"),
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .snapStatusBarPadding()
+                .snapNavigationBarPadding()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = SnapSpacing.xxxl)
+                .padding(top = SnapSpacing.xxxl, bottom = SnapSpacing.xxxl)
+                .testTag("registration_screen"),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            AppSocialLoginButton(
-                provider = SocialProvider.Google,
-                onClick = { onAction(RegistrationUiAction.GoogleSignInClicked) },
+            RegistrationHeader()
+
+            Spacer(modifier = Modifier.height(SnapSpacing.registrationSectionGap))
+
+            AppTextField(
+                value = uiState.fullName,
+                onValueChange = { onAction(RegistrationUiAction.FullNameChanged(it)) },
+                label = stringResource(R.string.registration_full_name_label),
+                placeholder = stringResource(R.string.registration_full_name_placeholder),
+                isError = uiState.fullNameError != null,
+                supportingText = uiState.fullNameError,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Words,
+                    keyboardType = KeyboardType.Text,
+                    imeAction = ImeAction.Next,
+                ),
+                leadingIcon = {
+                    FieldIconPrefix(
+                        icon = Icons.Outlined.Person,
+                        contentDescription = stringResource(R.string.registration_full_name_label),
+                    )
+                },
                 enabled = !uiState.isLoading,
-                testTag = "registration_google_button",
+                testTag = "registration_full_name_field",
             )
-       /*     AppSocialLoginButton(
-                provider = SocialProvider.Apple,
-                onClick = { onAction(RegistrationUiAction.AppleSignInClicked) },
+
+            Spacer(modifier = Modifier.height(SnapSpacing.registrationFieldGap))
+
+            AppEmailOrMobileField(
+                value = uiState.contact,
+                onValueChange = { onAction(RegistrationUiAction.ContactChanged(it)) },
+                label = stringResource(R.string.registration_contact_label),
+                placeholder = stringResource(R.string.registration_contact_placeholder),
+                mode = ContactInputMode.EmailOrMobile,
+                isError = uiState.contactError != null,
+                supportingText = uiState.contactError,
+                imeAction = ImeAction.Next,
                 enabled = !uiState.isLoading,
-                testTag = "registration_apple_button",
-            )*/
-        }
+                testTag = "registration_contact_field",
+            )
+
+            Spacer(modifier = Modifier.height(SnapSpacing.registrationFieldGap))
+
+            AppPasswordField(
+                value = uiState.password,
+                onValueChange = { onAction(RegistrationUiAction.PasswordChanged(it)) },
+                label = stringResource(R.string.registration_password_label),
+                placeholder = stringResource(R.string.registration_password_placeholder),
+                isError = uiState.passwordError != null,
+                supportingText = uiState.passwordError,
+                imeAction = ImeAction.Next,
+                enabled = !uiState.isLoading,
+                testTag = "registration_password_field",
+            )
+
+            Spacer(modifier = Modifier.height(SnapSpacing.registrationFieldGap))
+
+            AppPasswordField(
+                value = uiState.confirmPassword,
+                onValueChange = { onAction(RegistrationUiAction.ConfirmPasswordChanged(it)) },
+                label = stringResource(R.string.registration_confirm_password_label),
+                placeholder = stringResource(R.string.registration_confirm_password_placeholder),
+                isError = uiState.confirmPasswordError != null,
+                supportingText = uiState.confirmPasswordError,
+                imeAction = ImeAction.Done,
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        if (uiState.isCreateAccountEnabled) {
+                            onAction(RegistrationUiAction.CreateAccountClicked)
+                        }
+                    },
+                ),
+                enabled = !uiState.isLoading,
+                testTag = "registration_confirm_password_field",
+            )
+
+            Spacer(modifier = Modifier.height(SnapSpacing.registrationFieldGap))
+
+            RegistrationTermsRow(
+                accepted = uiState.termsAccepted,
+                errorMessage = uiState.termsError,
+                enabled = !uiState.isLoading,
+                onAcceptedChange = { onAction(RegistrationUiAction.TermsAcceptedChanged(it)) },
+            )
+
+            Spacer(modifier = Modifier.height(SnapSpacing.registrationSectionGap))
+
+            AppLoadingButton(
+                text = stringResource(R.string.registration_create_account),
+                onClick = { onAction(RegistrationUiAction.CreateAccountClicked) },
+                isLoading = uiState.isLoading,
+                enabled = uiState.isCreateAccountEnabled,
+                testTag = "registration_create_account_button",
+            )
+
+            Spacer(modifier = Modifier.height(SnapSpacing.registrationSectionGap))
+
+            RegistrationLoginPrompt(
+                onLoginClick = { onAction(RegistrationUiAction.LoginClicked) },
+            )
+
+            Spacer(modifier = Modifier.height(SnapSpacing.registrationSectionGap))
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(SnapSpacing.loginSocialGap),
+                modifier = Modifier.testTag("registration_social_buttons"),
+            ) {
+                AppSocialLoginButton(
+                    provider = SocialProvider.Google,
+                    onClick = { onAction(RegistrationUiAction.GoogleSignInClicked) },
+                    enabled = !uiState.isLoading,
+                    testTag = "registration_google_button",
+                )
             }
         }
     }
@@ -265,7 +245,7 @@ private fun RegistrationHeader(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Image(
-            painter = painterResource(id = R.drawable.logo_border),
+            painter = painterResource(id = R.drawable.splash_logo),
             contentDescription = stringResource(R.string.registration_logo_content_description),
             modifier = Modifier
                 .width(SnapSpacing.loginLogoWidth)
@@ -361,7 +341,7 @@ private fun RegistrationLoginPrompt(
             style = SnapBodySmallStyle,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(modifier.width(5.dp))
+        Spacer(modifier = Modifier.width(5.dp))
         Text(
             text = stringResource(R.string.registration_login),
             style = SnapBodySmallBoldStyle,
@@ -387,28 +367,19 @@ private fun RegistrationScreenPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun RegistrationScreenDarkPreview() {
-    AppTheme(darkTheme = true) {
-        RegistrationContent(
-            uiState = RegistrationUiState(termsAccepted = true),
-            onAction = {},
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
 private fun RegistrationScreenErrorPreview() {
     AppTheme {
         RegistrationContent(
             uiState = RegistrationUiState(
                 fullName = "",
-                email = "invalid",
+                contact = "invalid",
                 password = "short",
+                confirmPassword = "different",
                 termsAccepted = false,
                 fullNameError = "Full name is required",
-                emailError = "Please enter a valid email",
+                contactError = "Enter a valid email or mobile number",
                 passwordError = "Password must be at least 8 characters",
+                confirmPasswordError = "Passwords do not match",
                 termsError = "You must agree to Terms",
             ),
             onAction = {},

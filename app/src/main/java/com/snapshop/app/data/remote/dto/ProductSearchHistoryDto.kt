@@ -51,7 +51,7 @@ class SearchHistoryApiResponseDeserializer : JsonDeserializer<SearchHistoryApiRe
     ): SearchHistoryApiResponse {
         val root = json.asJsonObject
         val statusCode = root.get("statusCode")?.asInt ?: 0
-        val message = root.get("message")?.asString.orEmpty()
+        val message = FlexibleApiMessageDeserializer.parseApiMessage(root.get("message"))
         val dataElement = root.get("data")
 
         val data = when {

@@ -26,6 +26,7 @@ object NetworkHeaders {
 @Singleton
 class NetworkClient @Inject constructor(
     private val authInterceptor: AuthInterceptor,
+    private val unauthorizedInterceptor: UnauthorizedInterceptor,
 ) {
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         level = if (BuildConfig.DEBUG) {
@@ -42,6 +43,7 @@ class NetworkClient @Inject constructor(
             }
         }
         .addInterceptor(authInterceptor)
+        .addInterceptor(unauthorizedInterceptor)
         .addInterceptor(loggingInterceptor)
         .connectTimeout(BuildConfig.NETWORK_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .readTimeout(BuildConfig.NETWORK_TIMEOUT_SECONDS, TimeUnit.SECONDS)

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.snapshop.app.R
 import com.snapshop.app.core.common.ApiResult
+import com.snapshop.app.core.common.ContactInputHelper
 import com.snapshop.app.core.util.DispatcherProvider
 import com.snapshop.app.data.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -85,7 +86,7 @@ class LoginViewModel @Inject constructor(
 
             when (
                 val result = authRepository.login(
-                    email = state.email.trim(),
+                    username = ContactInputHelper.formatUsernameForApi(state.email),
                     password = state.password,
                 )
             ) {

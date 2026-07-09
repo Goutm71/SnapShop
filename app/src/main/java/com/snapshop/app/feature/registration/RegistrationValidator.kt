@@ -4,12 +4,12 @@ import android.util.Patterns
 
 internal enum class RegistrationFieldError {
     FULL_NAME_REQUIRED,
-    EMAIL_REQUIRED,
-    EMAIL_INVALID,
-    MOBILE_NUMBER_REQUIRED,
-    MOBILE_NUMBER_INVALID,
+    CONTACT_REQUIRED,
+    CONTACT_INVALID,
     PASSWORD_REQUIRED,
     PASSWORD_TOO_SHORT,
+    CONFIRM_PASSWORD_REQUIRED,
+    CONFIRM_PASSWORD_MISMATCH,
     TERMS_REQUIRED,
 }
 
@@ -24,15 +24,10 @@ internal object RegistrationValidator {
     fun validateFullName(fullName: String): RegistrationFieldError? =
         if (fullName.isBlank()) RegistrationFieldError.FULL_NAME_REQUIRED else null
 
-    fun validateEmail(email: String): RegistrationFieldError? = when {
-        email.isBlank() -> RegistrationFieldError.EMAIL_REQUIRED
-        !Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() -> RegistrationFieldError.EMAIL_INVALID
-        else -> null
-    }
-
-    fun validateMobileNumber(phone: String): RegistrationFieldError? = when {
-        phone.isBlank() -> RegistrationFieldError.MOBILE_NUMBER_REQUIRED
-        !isValidMobile(phone.trim()) -> RegistrationFieldError.MOBILE_NUMBER_INVALID
+    fun validateContact(contact: String): RegistrationFieldError? = when {
+        contact.isBlank() -> RegistrationFieldError.CONTACT_REQUIRED
+        !Patterns.EMAIL_ADDRESS.matcher(contact.trim()).matches() &&
+            !isValidMobile(contact.trim()) -> RegistrationFieldError.CONTACT_INVALID
         else -> null
     }
 
@@ -41,6 +36,13 @@ internal object RegistrationValidator {
         password.length < 8 -> RegistrationFieldError.PASSWORD_TOO_SHORT
         else -> null
     }
+
+    fun validateConfirmPassword(password: String, confirmPassword: String): RegistrationFieldError? =
+        when {
+            confirmPassword.isBlank() -> RegistrationFieldError.CONFIRM_PASSWORD_REQUIRED
+            password != confirmPassword -> RegistrationFieldError.CONFIRM_PASSWORD_MISMATCH
+            else -> null
+        }
 
     fun validateTerms(accepted: Boolean): RegistrationFieldError? =
         if (!accepted) RegistrationFieldError.TERMS_REQUIRED else null

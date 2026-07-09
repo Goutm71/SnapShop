@@ -3,21 +3,14 @@ package com.snapshop.app.data.remote.dto
 import com.google.gson.annotations.SerializedName
 
 data class AuthRequestDto(
-    @SerializedName("email") val email: String,
+    @SerializedName("username") val username: String,
     @SerializedName("password") val password: String,
     @SerializedName("device_type") val deviceType: String,
     @SerializedName("device_token") val deviceToken: String,
 )
 
 data class ForgotPasswordRequestDto(
-    @SerializedName("email") val email: String,
-)
-
-data class ForgotPasswordResponseDto(
-    @SerializedName("email") val email: String,
-    @SerializedName("session_id") val sessionId: String,
-    @SerializedName("message") val message: String,
-    @SerializedName("expires_at") val expiresAt: Long,
+    @SerializedName("username") val username: String,
 )
 
 data class VerifyOtpDataDto(
@@ -42,13 +35,12 @@ data class ResetPasswordRequestDto(
 )
 
 data class ResendOtpRequestDto(
-    @SerializedName("email") val email: String,
+    @SerializedName("username") val username: String,
 )
 
 data class RegisterRequestDto(
     @SerializedName("name") val fullName: String,
-    @SerializedName("email") val email: String,
-    @SerializedName("mobile_number") val mobileNumber: String = "",
+    @SerializedName("username") val username: String,
     @SerializedName("password") val password: String,
 )
 
@@ -106,21 +98,37 @@ data class SubscriptionPlanDto(
     @SerializedName("id") val id: String? = null,
     @SerializedName("name") val name: String? = null,
     @SerializedName("plan_name") val planName: String? = null,
+    @SerializedName("plan_label") val planLabel: String? = null,
     @SerializedName("price") val price: Double? = null,
     @SerializedName("amount") val amount: Double? = null,
     @SerializedName("billing_period") val billingPeriod: String? = null,
     @SerializedName("billing_cycle") val billingCycle: String? = null,
     @SerializedName("features") val features: List<String>? = null,
+    @SerializedName("benefits") val benefits: List<String>? = null,
     @SerializedName("is_popular") val isPopular: Boolean = false,
 ) {
-    fun resolveId(): String = id?.takeIf { it.isNotBlank() } ?: mongoId.orEmpty()
+    fun resolveId(): String =
+        id?.takeIf { it.isNotBlank() }
+            ?: mongoId?.takeIf { it.isNotBlank() }
+            ?: "plan_${resolveBillingPeriod().ifBlank { "default" }}"
 
-    fun resolveName(): String = name?.takeIf { it.isNotBlank() } ?: planName.orEmpty()
+    fun resolveName(): String =
+        name?.takeIf { it.isNotBlank() }
+            ?: planName?.takeIf { it.isNotBlank() }
+            ?: planLabel.orEmpty()
 
     fun resolvePrice(): Double = price ?: amount ?: 0.0
 
     fun resolveBillingPeriod(): String =
         billingPeriod?.takeIf { it.isNotBlank() } ?: billingCycle.orEmpty()
+
+    fun resolveFeatures(): List<String> =
+        features.orEmpty().ifEmpty { benefits.orEmpty() }
+
+    fun resolveIsPopular(): Boolean =
+        isPopular ||
+            resolveName().contains("best value", ignoreCase = true) ||
+            resolveBillingPeriod().equals("yearly", ignoreCase = true)
 }
 
 data class ProductsResponseDto(

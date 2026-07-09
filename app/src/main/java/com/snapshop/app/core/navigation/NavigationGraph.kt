@@ -257,6 +257,11 @@ fun NavigationGraph(
                     onNavigateToCamera = {
                         navController.navigate(Camera) { launchSingleTop = true }
                     },
+                    onNavigateToConfirmPhoto = { imageUri ->
+                        navController.navigate(ConfirmPhoto(imageUri = imageUri)) {
+                            launchSingleTop = true
+                        }
+                    },
                     onNavigateToSubscription = {
                         navController.navigate(Subscription) { launchSingleTop = true }
                     },
@@ -388,11 +393,10 @@ private fun NavGraphBuilder.mainOverlayRoutes(navController: NavHostController) 
                         launchSingleTop = true
                     }
                 },
-                onNavigateToSearching = { imageUri, searchScope ->
+                onNavigateToSearching = { imageUri ->
                     navController.navigate(
                         Searching(
                             imageUri = imageUri,
-                            searchScope = searchScope,
                         ),
                     ) {
                         launchSingleTop = true
@@ -514,7 +518,9 @@ private fun NavGraphBuilder.mainOverlayRoutes(navController: NavHostController) 
 
     instantComposable<SubscriptionSuccess> {
         NavScreenLifecycle(screenName = "SubscriptionSuccess") {
-            SubscriptionSuccessScreen(onNavigateToHome = { navController.exitToHomeTab() })
+            SubscriptionSuccessScreen(
+                onNavigateToHome = { navController.navigateHomeFromSubscriptionSuccess() },
+            )
         }
     }
 }

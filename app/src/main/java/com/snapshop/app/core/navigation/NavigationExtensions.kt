@@ -75,8 +75,21 @@ fun NavHostController.exitToHomeTab() {
 /** @see exitToHomeTab */
 fun NavHostController.navigateHomeFromOverlay() = exitToHomeTab()
 
-/** @see exitToHomeTab */
-fun NavHostController.navigateHomeFromSubscriptionSuccess() = exitToHomeTab()
+/**
+ * Leaves [SubscriptionSuccess] without saving its back-stack state so tab switches
+ * (e.g. Profile) do not restore the success overlay.
+ */
+fun NavHostController.navigateHomeFromSubscriptionSuccess() {
+    NavDebugLogger.navigationStart("navigateHomeFromSubscriptionSuccess", Home.toString())
+    navigate(Home) {
+        popUpTo<Home> {
+            saveState = false
+        }
+        launchSingleTop = true
+        restoreState = true
+    }
+    NavDebugLogger.navigationComplete(Home.toString())
+}
 
 private fun NavHostController.isAtTopLevelTabRoot(route: Any): Boolean {
     val destination = currentBackStackEntry?.destination ?: return false

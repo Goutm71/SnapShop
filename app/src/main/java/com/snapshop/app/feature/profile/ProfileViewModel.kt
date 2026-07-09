@@ -60,6 +60,14 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
+    fun syncFromCache() {
+        profileRepository.cachedProfile()?.let { cached ->
+            _uiState.update {
+                cached.toProfileUiState(isLoading = false, errorMessage = it.errorMessage)
+            }
+        }
+    }
+
     fun loadProfile(force: Boolean = false) {
         val current = _uiState.value
         if (!force && current.user != null) return

@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,7 +31,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -46,7 +44,7 @@ import com.snapshop.app.core.ui.components.AppDividerWithText
 import com.snapshop.app.core.ui.components.AppLoadingButton
 import com.snapshop.app.core.ui.components.AppPasswordField
 import com.snapshop.app.core.ui.components.AppSocialLoginButton
-import com.snapshop.app.core.ui.components.AppTextField
+import com.snapshop.app.core.ui.components.AppEmailOrMobileField
 import com.snapshop.app.core.ui.components.SocialProvider
 import com.snapshop.app.core.ui.theme.AppTheme
 import com.snapshop.app.core.ui.theme.PrimaryColor
@@ -116,17 +114,14 @@ private fun LoginContent(
 
         Spacer(modifier = Modifier.height(SnapSpacing.xxxl))
 
-        AppTextField(
+        AppEmailOrMobileField(
             value = uiState.email,
             onValueChange = { onAction(LoginUiAction.EmailChanged(it)) },
             label = stringResource(R.string.login_email_label),
             placeholder = stringResource(R.string.login_email_placeholder),
             isError = uiState.emailError != null,
             supportingText = uiState.emailError,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Text,
-                imeAction = ImeAction.Next,
-            ),
+            imeAction = ImeAction.Next,
             testTag = "login_email_field",
         )
 
@@ -210,7 +205,7 @@ private fun LoginHeader(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Image(
-            painter = painterResource(id = R.drawable.logo_border),
+            painter = painterResource(id = R.drawable.splash_logo),
             contentDescription = stringResource(R.string.login_logo_content_description),
             modifier = Modifier
                 .width(SnapSpacing.loginLogoWidth)
@@ -271,6 +266,20 @@ private fun LoginScreenPreview() {
     AppTheme {
         LoginContent(
             uiState = LoginUiState(),
+            onAction = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun LoginScreenPhonePreview() {
+    AppTheme {
+        LoginContent(
+            uiState = LoginUiState(
+                email = "9845632018",
+                password = "password123",
+            ),
             onAction = {},
         )
     }

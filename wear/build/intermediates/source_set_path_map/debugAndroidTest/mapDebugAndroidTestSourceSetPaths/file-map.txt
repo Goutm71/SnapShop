@@ -1,0 +1,4 @@
+com.snapshop.app.wear.test.wear-androidTest-0 /Users/goutam/Downloads/BaseForSmall-master/wear/build/generated/res/resValues/androidTest/debug
+com.snapshop.app.wear.test.wear-mergeDebugAndroidTestResources-1 /Users/goutam/Downloads/BaseForSmall-master/wear/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/merged.dir
+com.snapshop.app.wear.test.wear-mergeDebugAndroidTestResources-2 /Users/goutam/Downloads/BaseForSmall-master/wear/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/stripped.dir
+com.snapshop.app.wear.test.wear-debugAndroidTest-3 /Users/goutam/Downloads/BaseForSmall-master/wear/build/intermediates/merged_res/debugAndroidTest/mergeDebugAndroidTestResources

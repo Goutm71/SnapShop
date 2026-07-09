@@ -1,5 +1,7 @@
 package com.snapshop.app.data.mapper
 
+import com.snapshop.app.core.network.ApiResponseStatus
+import com.snapshop.app.core.network.ApiException
 import com.snapshop.app.core.common.AppConstants
 import com.snapshop.app.core.model.User
 import com.snapshop.app.data.remote.dto.ApiResponseDto
@@ -8,14 +10,12 @@ import com.snapshop.app.data.remote.dto.CustomerSubscriptionDto
 import com.snapshop.app.data.remote.dto.CustomerUserDto
 
 fun ApiResponseDto<CustomerDetailsDto>.toUser(): User {
-    if (statusCode != 200) {
-        throw IllegalStateException(message)
-    }
-    return data?.toDomain() ?: throw IllegalStateException(message)
+    ApiResponseStatus.validateOrThrow(statusCode, message)
+    return data?.toDomain() ?: throw ApiException(message, statusCode)
 }
 
 fun CustomerDetailsDto.toDomain(): User {
-    val customer = user ?: throw IllegalStateException("Customer profile is missing user data")
+    val customer = user ?: throw ApiException("Customer profile is missing user data")
     return customer.toDomain(subscription)
 }
 

@@ -1,6 +1,5 @@
 package com.snapshop.app.feature.camera.confirm
 
-import com.snapshop.app.core.model.SearchScope
 import com.snapshop.app.core.navigation.ConfirmPhoto
 
 /**

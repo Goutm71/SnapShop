@@ -6,11 +6,16 @@ import com.snapshop.app.core.common.ApiResult
 import com.snapshop.app.core.common.mapSuspend
 import com.snapshop.app.core.model.User
 import com.snapshop.app.core.datastore.UserPreferencesDataStore
+import com.snapshop.app.core.network.ApiException
+import com.snapshop.app.core.network.ApiResponseStatus
 import com.snapshop.app.core.network.MultipartRequestBuilder
 import com.snapshop.app.core.network.TokenManager
 import com.snapshop.app.data.mapper.toUser
+import com.snapshop.app.data.remote.api.AuthApi
 import com.snapshop.app.data.remote.api.ProfileApi
+import com.snapshop.app.data.remote.dto.ResetPasswordRequestDto
 import com.snapshop.app.data.remote.dto.UpdateProfileRequestDto
+import com.snapshop.app.data.remote.dto.VerifyOtpRequestDto
 import com.snapshop.app.data.repository.BaseRepository
 import com.snapshop.app.data.repository.ProfileRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -22,6 +27,7 @@ import javax.inject.Singleton
 @Singleton
 class RemoteProfileRepository @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val authApi: AuthApi,
     private val profileApi: ProfileApi,
     private val preferencesDataStore: UserPreferencesDataStore,
     private val tokenManager: TokenManager,
@@ -31,6 +37,10 @@ class RemoteProfileRepository @Inject constructor(
     private var cachedUser: User? = null
 
     override fun cachedProfile(): User? = cachedUser
+
+    override fun cacheProfile(user: User) {
+        cachedUser = user
+    }
 
     override fun getProfile(): Flow<ApiResult<User>> =
         safeFlowApiCall {
@@ -71,9 +81,7 @@ class RemoteProfileRepository @Inject constructor(
 
     override suspend fun deleteAccount(password: String): ApiResult<Unit> = safeApiCall {
         val response = profileApi.deleteAccount()
-        if (response.statusCode != 200) {
-            throw IllegalStateException(response.message)
-        }
+        ApiResponseStatus.validateOrThrow(response.statusCode, response.message)
     }.mapSuspend {
         tokenManager.clearBearerToken()
         preferencesDataStore.clearSession()
@@ -82,8 +90,18 @@ class RemoteProfileRepository @Inject constructor(
     override suspend fun changePassword(
         currentPassword: String,
         newPassword: String,
-        confirmPassword: String
-    ): ApiResult<Unit> {
-        return ApiResult.Error("Remote change password not implemented", Exception("Remote change password not implemented"))
+        confirmPassword: String,
+    ): ApiResult<Unit> = safeApiCall {
+        val user = cachedUser
+            ?: throw ApiException("Profile not loaded. Please try again.")
+
+        val response = authApi.resetPassword(
+            ResetPasswordRequestDto(
+                username = VerifyOtpRequestDto.resolveUsername(user.email, user.mobileNumber),
+                password = newPassword,
+                confirmPassword = confirmPassword,
+            ),
+        )
+        ApiResponseStatus.validateOrThrow(response.statusCode, response.message)
     }
 }

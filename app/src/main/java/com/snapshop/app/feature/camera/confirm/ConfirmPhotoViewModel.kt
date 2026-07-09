@@ -4,7 +4,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import com.snapshop.app.core.model.SearchScope
 import com.snapshop.app.core.model.SearchQuota
 import com.snapshop.app.core.navigation.ConfirmPhoto
 import com.snapshop.app.data.repository.ProfileRepository
@@ -35,7 +34,6 @@ class ConfirmPhotoViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(
         ConfirmPhotoUiState(
             imageUri = android.net.Uri.parse(route.imageUri),
-            selectedScope = SearchScope.WORLDWIDE,
         ),
     )
     val uiState: StateFlow<ConfirmPhotoUiState> = _uiState.asStateFlow()
@@ -52,9 +50,6 @@ class ConfirmPhotoViewModel @Inject constructor(
             ConfirmPhotoUiAction.BackClicked -> Unit
             ConfirmPhotoUiAction.RetakePhotoClicked -> Unit
             ConfirmPhotoUiAction.FindMyItemClicked -> findMyItem()
-            is ConfirmPhotoUiAction.ScopeSelected -> {
-                _uiState.update { it.copy(selectedScope = action.scope) }
-            }
         }
     }
 
@@ -99,7 +94,6 @@ class ConfirmPhotoViewModel @Inject constructor(
         sendEvent(
             ConfirmPhotoUiEvent.NavigateToSearching(
                 imageUri = imageUri,
-                searchScope = state.selectedScope,
             ),
         )
     }

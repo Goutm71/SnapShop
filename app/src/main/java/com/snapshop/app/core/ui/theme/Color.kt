@@ -29,6 +29,13 @@ val SnapSplashTagline = Color(0xFF4B5565)
 val SnapPrimaryButton = Color(0xFF7F56D9)
 val SnapOnPrimaryButton = Color(0xFFFFFFFF)
 val SnapOrangeCTA = Color(0xFFFA5E2D)
+val SnapOrangeCTADisabled = Color(0xFFF8A48C)
+val SnapMembershipOrange = Color(0xFFFF7832)
+val SnapProfileFreeBadgeBackground = Color(0xFFFFF4ED)
+val SnapProfileFreeBadgeText = Color(0xFFFF7832)
+val SnapProfileSubscribedBadgeBackground = Color(0xFFDCFCE7)
+val SnapProfileSubscribedBadgeText = Color(0xFF15803D)
+val SnapProfilePlanCardBackground = Color(0xFFF5EFFF)
 
 // Borders & dividers
 val SnapBorder = Color(0xFFE4D0F5)

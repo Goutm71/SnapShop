@@ -23,22 +23,22 @@
 15-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:8:22-85
 16
 17    <permission
-17-->[androidx.core:core:1.17.0] /Users/goutam/.gradle/caches/8.13/transforms/b1cfc2d4ac79f9be880a2650bdd602a0/transformed/core-1.17.0/AndroidManifest.xml:22:5-24:47
+17-->[androidx.core:core:1.17.0] /Users/goutam/.gradle/caches/8.13/transforms/2bf2eb373f0a004572d3ea4952fe9eca/transformed/core-1.17.0/AndroidManifest.xml:22:5-24:47
 18        android:name="com.snapshop.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
-18-->[androidx.core:core:1.17.0] /Users/goutam/.gradle/caches/8.13/transforms/b1cfc2d4ac79f9be880a2650bdd602a0/transformed/core-1.17.0/AndroidManifest.xml:23:9-81
+18-->[androidx.core:core:1.17.0] /Users/goutam/.gradle/caches/8.13/transforms/2bf2eb373f0a004572d3ea4952fe9eca/transformed/core-1.17.0/AndroidManifest.xml:23:9-81
 19        android:protectionLevel="signature" />
-19-->[androidx.core:core:1.17.0] /Users/goutam/.gradle/caches/8.13/transforms/b1cfc2d4ac79f9be880a2650bdd602a0/transformed/core-1.17.0/AndroidManifest.xml:24:9-44
+19-->[androidx.core:core:1.17.0] /Users/goutam/.gradle/caches/8.13/transforms/2bf2eb373f0a004572d3ea4952fe9eca/transformed/core-1.17.0/AndroidManifest.xml:24:9-44
 20
 21    <uses-permission android:name="com.snapshop.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
-21-->[androidx.core:core:1.17.0] /Users/goutam/.gradle/caches/8.13/transforms/b1cfc2d4ac79f9be880a2650bdd602a0/transformed/core-1.17.0/AndroidManifest.xml:26:5-97
-21-->[androidx.core:core:1.17.0] /Users/goutam/.gradle/caches/8.13/transforms/b1cfc2d4ac79f9be880a2650bdd602a0/transformed/core-1.17.0/AndroidManifest.xml:26:22-94
+21-->[androidx.core:core:1.17.0] /Users/goutam/.gradle/caches/8.13/transforms/2bf2eb373f0a004572d3ea4952fe9eca/transformed/core-1.17.0/AndroidManifest.xml:26:5-97
+21-->[androidx.core:core:1.17.0] /Users/goutam/.gradle/caches/8.13/transforms/2bf2eb373f0a004572d3ea4952fe9eca/transformed/core-1.17.0/AndroidManifest.xml:26:22-94
 22
 23    <application
 23-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:10:5-47:19
 24        android:allowBackup="true"
 24-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:11:9-35
 25        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
-25-->[androidx.core:core:1.17.0] /Users/goutam/.gradle/caches/8.13/transforms/b1cfc2d4ac79f9be880a2650bdd602a0/transformed/core-1.17.0/AndroidManifest.xml:28:18-86
+25-->[androidx.core:core:1.17.0] /Users/goutam/.gradle/caches/8.13/transforms/2bf2eb373f0a004572d3ea4952fe9eca/transformed/core-1.17.0/AndroidManifest.xml:28:18-86
 26        android:debuggable="true"
 27        android:extractNativeLibs="false"
 28        android:icon="@drawable/ic_wear_logo"
@@ -47,160 +47,159 @@
 29-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:13:9-46
 30        android:supportsRtl="true"
 30-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:14:9-35
-31        android:testOnly="true"
-32        android:theme="@android:style/Theme.DeviceDefault" >
-32-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:15:9-59
-33        <meta-data
-33-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:17:9-19:37
-34            android:name="com.google.android.wearable.standalone"
-34-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:18:13-66
-35            android:value="false" />
-35-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:19:13-34
-36
-37        <uses-library
-37-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:21:9-23:39
-38            android:name="com.google.android.wearable"
-38-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:22:13-55
-39            android:required="true" />
-39-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:23:13-36
-40
-41        <activity
-41-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:25:9-34:20
-42            android:name="com.snapshop.app.wear.MainActivity"
-42-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:26:13-41
-43            android:exported="true"
-43-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:27:13-36
-44            android:taskAffinity=""
-44-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:28:13-36
-45            android:theme="@android:style/Theme.DeviceDefault" >
-45-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:29:13-63
-46            <intent-filter>
-46-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:30:13-33:29
-47                <action android:name="android.intent.action.MAIN" />
-47-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:31:17-69
-47-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:31:25-66
-48
-49                <category android:name="android.intent.category.LAUNCHER" />
-49-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:32:17-77
-49-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:32:27-74
-50            </intent-filter>
-51        </activity>
-52
-53        <receiver
-53-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:36:9-38:40
-54            android:name="com.snapshop.app.wear.notification.WearNotificationActionReceiver"
-54-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:37:13-72
-55            android:exported="false" />
-55-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:38:13-37
-56
-57        <service
-57-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:40:9-46:19
-58            android:name="com.snapshop.app.wear.notification.WearCompanionListenerService"
-58-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:41:13-70
-59            android:exported="true" >
-59-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:42:13-36
-60            <intent-filter>
-60-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:43:13-45:29
-61                <action android:name="com.google.android.gms.wearable.BIND_LISTENER" />
-61-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:44:17-88
-61-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:44:25-85
-62            </intent-filter>
-63        </service>
-64
-65        <uses-library
-65-->[androidx.wear.compose:compose-foundation:1.6.2] /Users/goutam/.gradle/caches/8.13/transforms/a0508c01f02ac6c26799131c8ef37419/transformed/compose-foundation-1.6.2/AndroidManifest.xml:23:9-25:40
-66            android:name="wear-sdk"
-66-->[androidx.wear.compose:compose-foundation:1.6.2] /Users/goutam/.gradle/caches/8.13/transforms/a0508c01f02ac6c26799131c8ef37419/transformed/compose-foundation-1.6.2/AndroidManifest.xml:24:13-36
-67            android:required="false" />
-67-->[androidx.wear.compose:compose-foundation:1.6.2] /Users/goutam/.gradle/caches/8.13/transforms/a0508c01f02ac6c26799131c8ef37419/transformed/compose-foundation-1.6.2/AndroidManifest.xml:25:13-37
-68
-69        <activity
-69-->[com.google.android.gms:play-services-base:18.5.0] /Users/goutam/.gradle/caches/8.13/transforms/10820a5353f73acdb3fd572143057e93/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:9-173
-70            android:name="com.google.android.gms.common.api.GoogleApiActivity"
-70-->[com.google.android.gms:play-services-base:18.5.0] /Users/goutam/.gradle/caches/8.13/transforms/10820a5353f73acdb3fd572143057e93/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:19-85
-71            android:exported="false"
-71-->[com.google.android.gms:play-services-base:18.5.0] /Users/goutam/.gradle/caches/8.13/transforms/10820a5353f73acdb3fd572143057e93/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:146-170
-72            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-72-->[com.google.android.gms:play-services-base:18.5.0] /Users/goutam/.gradle/caches/8.13/transforms/10820a5353f73acdb3fd572143057e93/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:86-145
-73        <activity
-73-->[androidx.compose.ui:ui-tooling-android:1.9.2] /Users/goutam/.gradle/caches/8.13/transforms/68dd72adfc9420ccede072a34877e3f5/transformed/ui-tooling/AndroidManifest.xml:23:9-25:39
-74            android:name="androidx.compose.ui.tooling.PreviewActivity"
-74-->[androidx.compose.ui:ui-tooling-android:1.9.2] /Users/goutam/.gradle/caches/8.13/transforms/68dd72adfc9420ccede072a34877e3f5/transformed/ui-tooling/AndroidManifest.xml:24:13-71
-75            android:exported="true" />
-75-->[androidx.compose.ui:ui-tooling-android:1.9.2] /Users/goutam/.gradle/caches/8.13/transforms/68dd72adfc9420ccede072a34877e3f5/transformed/ui-tooling/AndroidManifest.xml:25:13-36
-76
-77        <provider
-77-->[androidx.emoji2:emoji2:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/4b7b8f8338e1f961cddc1770b0435a30/transformed/emoji2-1.4.0/AndroidManifest.xml:24:9-32:20
-78            android:name="androidx.startup.InitializationProvider"
-78-->[androidx.emoji2:emoji2:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/4b7b8f8338e1f961cddc1770b0435a30/transformed/emoji2-1.4.0/AndroidManifest.xml:25:13-67
-79            android:authorities="com.snapshop.app.androidx-startup"
-79-->[androidx.emoji2:emoji2:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/4b7b8f8338e1f961cddc1770b0435a30/transformed/emoji2-1.4.0/AndroidManifest.xml:26:13-68
-80            android:exported="false" >
-80-->[androidx.emoji2:emoji2:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/4b7b8f8338e1f961cddc1770b0435a30/transformed/emoji2-1.4.0/AndroidManifest.xml:27:13-37
-81            <meta-data
-81-->[androidx.emoji2:emoji2:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/4b7b8f8338e1f961cddc1770b0435a30/transformed/emoji2-1.4.0/AndroidManifest.xml:29:13-31:52
-82                android:name="androidx.emoji2.text.EmojiCompatInitializer"
-82-->[androidx.emoji2:emoji2:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/4b7b8f8338e1f961cddc1770b0435a30/transformed/emoji2-1.4.0/AndroidManifest.xml:30:17-75
-83                android:value="androidx.startup" />
-83-->[androidx.emoji2:emoji2:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/4b7b8f8338e1f961cddc1770b0435a30/transformed/emoji2-1.4.0/AndroidManifest.xml:31:17-49
-84            <meta-data
-84-->[androidx.lifecycle:lifecycle-process:2.10.0] /Users/goutam/.gradle/caches/8.13/transforms/6bebfb044b6ec2e1c080853b412fd421/transformed/lifecycle-process-2.10.0/AndroidManifest.xml:29:13-31:52
-85                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
-85-->[androidx.lifecycle:lifecycle-process:2.10.0] /Users/goutam/.gradle/caches/8.13/transforms/6bebfb044b6ec2e1c080853b412fd421/transformed/lifecycle-process-2.10.0/AndroidManifest.xml:30:17-78
-86                android:value="androidx.startup" />
-86-->[androidx.lifecycle:lifecycle-process:2.10.0] /Users/goutam/.gradle/caches/8.13/transforms/6bebfb044b6ec2e1c080853b412fd421/transformed/lifecycle-process-2.10.0/AndroidManifest.xml:31:17-49
-87            <meta-data
-87-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/73a767d16a7977176397d4aed3cc4c03/transformed/profileinstaller-1.4.0/AndroidManifest.xml:29:13-31:52
-88                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
-88-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/73a767d16a7977176397d4aed3cc4c03/transformed/profileinstaller-1.4.0/AndroidManifest.xml:30:17-85
-89                android:value="androidx.startup" />
-89-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/73a767d16a7977176397d4aed3cc4c03/transformed/profileinstaller-1.4.0/AndroidManifest.xml:31:17-49
-90        </provider>
-91
-92        <meta-data
-92-->[com.google.android.gms:play-services-basement:18.4.0] /Users/goutam/.gradle/caches/8.13/transforms/fbdf1f1221d0f8f7159f253d1647a0fd/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:9-122
-93            android:name="com.google.android.gms.version"
-93-->[com.google.android.gms:play-services-basement:18.4.0] /Users/goutam/.gradle/caches/8.13/transforms/fbdf1f1221d0f8f7159f253d1647a0fd/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:20-65
-94            android:value="@integer/google_play_services_version" />
-94-->[com.google.android.gms:play-services-basement:18.4.0] /Users/goutam/.gradle/caches/8.13/transforms/fbdf1f1221d0f8f7159f253d1647a0fd/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:66-119
-95
-96        <receiver
-96-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/73a767d16a7977176397d4aed3cc4c03/transformed/profileinstaller-1.4.0/AndroidManifest.xml:34:9-52:20
-97            android:name="androidx.profileinstaller.ProfileInstallReceiver"
-97-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/73a767d16a7977176397d4aed3cc4c03/transformed/profileinstaller-1.4.0/AndroidManifest.xml:35:13-76
-98            android:directBootAware="false"
-98-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/73a767d16a7977176397d4aed3cc4c03/transformed/profileinstaller-1.4.0/AndroidManifest.xml:36:13-44
-99            android:enabled="true"
-99-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/73a767d16a7977176397d4aed3cc4c03/transformed/profileinstaller-1.4.0/AndroidManifest.xml:37:13-35
-100            android:exported="true"
-100-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/73a767d16a7977176397d4aed3cc4c03/transformed/profileinstaller-1.4.0/AndroidManifest.xml:38:13-36
-101            android:permission="android.permission.DUMP" >
-101-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/73a767d16a7977176397d4aed3cc4c03/transformed/profileinstaller-1.4.0/AndroidManifest.xml:39:13-57
-102            <intent-filter>
-102-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/73a767d16a7977176397d4aed3cc4c03/transformed/profileinstaller-1.4.0/AndroidManifest.xml:40:13-42:29
-103                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
-103-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/73a767d16a7977176397d4aed3cc4c03/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:17-91
-103-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/73a767d16a7977176397d4aed3cc4c03/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:25-88
-104            </intent-filter>
-105            <intent-filter>
-105-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/73a767d16a7977176397d4aed3cc4c03/transformed/profileinstaller-1.4.0/AndroidManifest.xml:43:13-45:29
-106                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
-106-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/73a767d16a7977176397d4aed3cc4c03/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:17-85
-106-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/73a767d16a7977176397d4aed3cc4c03/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:25-82
-107            </intent-filter>
-108            <intent-filter>
-108-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/73a767d16a7977176397d4aed3cc4c03/transformed/profileinstaller-1.4.0/AndroidManifest.xml:46:13-48:29
-109                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
-109-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/73a767d16a7977176397d4aed3cc4c03/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:17-88
-109-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/73a767d16a7977176397d4aed3cc4c03/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:25-85
-110            </intent-filter>
-111            <intent-filter>
-111-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/73a767d16a7977176397d4aed3cc4c03/transformed/profileinstaller-1.4.0/AndroidManifest.xml:49:13-51:29
-112                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
-112-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/73a767d16a7977176397d4aed3cc4c03/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:17-95
-112-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/73a767d16a7977176397d4aed3cc4c03/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:25-92
-113            </intent-filter>
-114        </receiver>
-115    </application>
-116
-117</manifest>
+31        android:theme="@android:style/Theme.DeviceDefault" >
+31-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:15:9-59
+32        <meta-data
+32-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:17:9-19:37
+33            android:name="com.google.android.wearable.standalone"
+33-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:18:13-66
+34            android:value="false" />
+34-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:19:13-34
+35
+36        <uses-library
+36-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:21:9-23:39
+37            android:name="com.google.android.wearable"
+37-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:22:13-55
+38            android:required="true" />
+38-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:23:13-36
+39
+40        <activity
+40-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:25:9-34:20
+41            android:name="com.snapshop.app.wear.MainActivity"
+41-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:26:13-41
+42            android:exported="true"
+42-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:27:13-36
+43            android:taskAffinity=""
+43-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:28:13-36
+44            android:theme="@android:style/Theme.DeviceDefault" >
+44-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:29:13-63
+45            <intent-filter>
+45-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:30:13-33:29
+46                <action android:name="android.intent.action.MAIN" />
+46-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:31:17-69
+46-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:31:25-66
+47
+48                <category android:name="android.intent.category.LAUNCHER" />
+48-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:32:17-77
+48-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:32:27-74
+49            </intent-filter>
+50        </activity>
+51
+52        <receiver
+52-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:36:9-38:40
+53            android:name="com.snapshop.app.wear.notification.WearNotificationActionReceiver"
+53-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:37:13-72
+54            android:exported="false" />
+54-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:38:13-37
+55
+56        <service
+56-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:40:9-46:19
+57            android:name="com.snapshop.app.wear.notification.WearCompanionListenerService"
+57-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:41:13-70
+58            android:exported="true" >
+58-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:42:13-36
+59            <intent-filter>
+59-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:43:13-45:29
+60                <action android:name="com.google.android.gms.wearable.BIND_LISTENER" />
+60-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:44:17-88
+60-->/Users/goutam/Downloads/BaseForSmall-master/wear/src/main/AndroidManifest.xml:44:25-85
+61            </intent-filter>
+62        </service>
+63
+64        <uses-library
+64-->[androidx.wear.compose:compose-foundation:1.6.2] /Users/goutam/.gradle/caches/8.13/transforms/ef7abb2e8a5f97b010829e4ed87ca9ef/transformed/compose-foundation-1.6.2/AndroidManifest.xml:23:9-25:40
+65            android:name="wear-sdk"
+65-->[androidx.wear.compose:compose-foundation:1.6.2] /Users/goutam/.gradle/caches/8.13/transforms/ef7abb2e8a5f97b010829e4ed87ca9ef/transformed/compose-foundation-1.6.2/AndroidManifest.xml:24:13-36
+66            android:required="false" />
+66-->[androidx.wear.compose:compose-foundation:1.6.2] /Users/goutam/.gradle/caches/8.13/transforms/ef7abb2e8a5f97b010829e4ed87ca9ef/transformed/compose-foundation-1.6.2/AndroidManifest.xml:25:13-37
+67
+68        <activity
+68-->[com.google.android.gms:play-services-base:18.5.0] /Users/goutam/.gradle/caches/8.13/transforms/55126b5d186e53c3e4aa044fc702c4a6/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:9-173
+69            android:name="com.google.android.gms.common.api.GoogleApiActivity"
+69-->[com.google.android.gms:play-services-base:18.5.0] /Users/goutam/.gradle/caches/8.13/transforms/55126b5d186e53c3e4aa044fc702c4a6/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:19-85
+70            android:exported="false"
+70-->[com.google.android.gms:play-services-base:18.5.0] /Users/goutam/.gradle/caches/8.13/transforms/55126b5d186e53c3e4aa044fc702c4a6/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:146-170
+71            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+71-->[com.google.android.gms:play-services-base:18.5.0] /Users/goutam/.gradle/caches/8.13/transforms/55126b5d186e53c3e4aa044fc702c4a6/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:86-145
+72        <activity
+72-->[androidx.compose.ui:ui-tooling-android:1.9.2] /Users/goutam/.gradle/caches/8.13/transforms/a0137f38cf46d53dffb0480031d5897b/transformed/ui-tooling/AndroidManifest.xml:23:9-25:39
+73            android:name="androidx.compose.ui.tooling.PreviewActivity"
+73-->[androidx.compose.ui:ui-tooling-android:1.9.2] /Users/goutam/.gradle/caches/8.13/transforms/a0137f38cf46d53dffb0480031d5897b/transformed/ui-tooling/AndroidManifest.xml:24:13-71
+74            android:exported="true" />
+74-->[androidx.compose.ui:ui-tooling-android:1.9.2] /Users/goutam/.gradle/caches/8.13/transforms/a0137f38cf46d53dffb0480031d5897b/transformed/ui-tooling/AndroidManifest.xml:25:13-36
+75
+76        <provider
+76-->[androidx.emoji2:emoji2:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/d30e7750e5a51f43e3b2c04975cf7481/transformed/emoji2-1.4.0/AndroidManifest.xml:24:9-32:20
+77            android:name="androidx.startup.InitializationProvider"
+77-->[androidx.emoji2:emoji2:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/d30e7750e5a51f43e3b2c04975cf7481/transformed/emoji2-1.4.0/AndroidManifest.xml:25:13-67
+78            android:authorities="com.snapshop.app.androidx-startup"
+78-->[androidx.emoji2:emoji2:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/d30e7750e5a51f43e3b2c04975cf7481/transformed/emoji2-1.4.0/AndroidManifest.xml:26:13-68
+79            android:exported="false" >
+79-->[androidx.emoji2:emoji2:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/d30e7750e5a51f43e3b2c04975cf7481/transformed/emoji2-1.4.0/AndroidManifest.xml:27:13-37
+80            <meta-data
+80-->[androidx.emoji2:emoji2:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/d30e7750e5a51f43e3b2c04975cf7481/transformed/emoji2-1.4.0/AndroidManifest.xml:29:13-31:52
+81                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+81-->[androidx.emoji2:emoji2:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/d30e7750e5a51f43e3b2c04975cf7481/transformed/emoji2-1.4.0/AndroidManifest.xml:30:17-75
+82                android:value="androidx.startup" />
+82-->[androidx.emoji2:emoji2:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/d30e7750e5a51f43e3b2c04975cf7481/transformed/emoji2-1.4.0/AndroidManifest.xml:31:17-49
+83            <meta-data
+83-->[androidx.lifecycle:lifecycle-process:2.10.0] /Users/goutam/.gradle/caches/8.13/transforms/3ed21b63d04201e9269f93726c04f52e/transformed/lifecycle-process-2.10.0/AndroidManifest.xml:29:13-31:52
+84                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+84-->[androidx.lifecycle:lifecycle-process:2.10.0] /Users/goutam/.gradle/caches/8.13/transforms/3ed21b63d04201e9269f93726c04f52e/transformed/lifecycle-process-2.10.0/AndroidManifest.xml:30:17-78
+85                android:value="androidx.startup" />
+85-->[androidx.lifecycle:lifecycle-process:2.10.0] /Users/goutam/.gradle/caches/8.13/transforms/3ed21b63d04201e9269f93726c04f52e/transformed/lifecycle-process-2.10.0/AndroidManifest.xml:31:17-49
+86            <meta-data
+86-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/8cc8dc3bce5c44c7330835d2c9a6e0e5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:29:13-31:52
+87                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+87-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/8cc8dc3bce5c44c7330835d2c9a6e0e5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:30:17-85
+88                android:value="androidx.startup" />
+88-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/8cc8dc3bce5c44c7330835d2c9a6e0e5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:31:17-49
+89        </provider>
+90
+91        <meta-data
+91-->[com.google.android.gms:play-services-basement:18.4.0] /Users/goutam/.gradle/caches/8.13/transforms/f50ed0f9fd3bfd693eeb1f8c7f80894d/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:9-122
+92            android:name="com.google.android.gms.version"
+92-->[com.google.android.gms:play-services-basement:18.4.0] /Users/goutam/.gradle/caches/8.13/transforms/f50ed0f9fd3bfd693eeb1f8c7f80894d/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:20-65
+93            android:value="@integer/google_play_services_version" />
+93-->[com.google.android.gms:play-services-basement:18.4.0] /Users/goutam/.gradle/caches/8.13/transforms/f50ed0f9fd3bfd693eeb1f8c7f80894d/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:66-119
+94
+95        <receiver
+95-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/8cc8dc3bce5c44c7330835d2c9a6e0e5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:34:9-52:20
+96            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+96-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/8cc8dc3bce5c44c7330835d2c9a6e0e5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:35:13-76
+97            android:directBootAware="false"
+97-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/8cc8dc3bce5c44c7330835d2c9a6e0e5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:36:13-44
+98            android:enabled="true"
+98-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/8cc8dc3bce5c44c7330835d2c9a6e0e5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:37:13-35
+99            android:exported="true"
+99-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/8cc8dc3bce5c44c7330835d2c9a6e0e5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:38:13-36
+100            android:permission="android.permission.DUMP" >
+100-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/8cc8dc3bce5c44c7330835d2c9a6e0e5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:39:13-57
+101            <intent-filter>
+101-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/8cc8dc3bce5c44c7330835d2c9a6e0e5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:40:13-42:29
+102                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+102-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/8cc8dc3bce5c44c7330835d2c9a6e0e5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:17-91
+102-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/8cc8dc3bce5c44c7330835d2c9a6e0e5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:25-88
+103            </intent-filter>
+104            <intent-filter>
+104-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/8cc8dc3bce5c44c7330835d2c9a6e0e5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:43:13-45:29
+105                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+105-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/8cc8dc3bce5c44c7330835d2c9a6e0e5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:17-85
+105-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/8cc8dc3bce5c44c7330835d2c9a6e0e5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:25-82
+106            </intent-filter>
+107            <intent-filter>
+107-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/8cc8dc3bce5c44c7330835d2c9a6e0e5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:46:13-48:29
+108                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+108-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/8cc8dc3bce5c44c7330835d2c9a6e0e5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:17-88
+108-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/8cc8dc3bce5c44c7330835d2c9a6e0e5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:25-85
+109            </intent-filter>
+110            <intent-filter>
+110-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/8cc8dc3bce5c44c7330835d2c9a6e0e5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:49:13-51:29
+111                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+111-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/8cc8dc3bce5c44c7330835d2c9a6e0e5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:17-95
+111-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/goutam/.gradle/caches/8.13/transforms/8cc8dc3bce5c44c7330835d2c9a6e0e5/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:25-92
+112            </intent-filter>
+113        </receiver>
+114    </application>
+115
+116</manifest>
